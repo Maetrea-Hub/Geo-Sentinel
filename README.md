@@ -11,7 +11,7 @@
 
 ![Dashboard GEO-SENTINEL: peta bahaya geologi Indonesia, ringkasan kejadian, dan CCTV gunung api](docs/img/dashboard.jpg)
 
-Dibuat untuk MAGMA API Hackathon 2026. Kode sumber: <https://github.com/Maetrea-Hub/Geo-Sentinel>
+Dibuat oleh **Tim Mundur** untuk MAGMA API Hackathon 2026. Kode sumber: <https://github.com/Maetrea-Hub/Geo-Sentinel>
 
 ## Permasalahan
 
@@ -196,7 +196,7 @@ Paket turunan beserta hak cipta dan teks lisensinya ada di [THIRD_PARTY_LICENSES
 |---|---|
 | Claude (Anthropic) lewat Claude Code | Menelaah peraturan dan dokumentasi API, merancang arsitektur, menulis kode server dan tampilan, merancang UI, menulis pengujian, dan menyusun dokumentasi |
 
-Tim bertanggung jawab penuh atas seluruh kode sumber. Asisten AI hanya dipakai saat pengembangan; aplikasi yang berjalan tidak memakai model AI.
+Tim Mundur bertanggung jawab penuh atas seluruh kode sumber. Asisten AI hanya dipakai saat pengembangan; aplikasi yang berjalan tidak memakai model AI.
 
 ## Keberlanjutan
 
