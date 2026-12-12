@@ -1,0 +1,37 @@
+{
+  "name": "GEO-SENTINEL — Pemantauan Multi-Bahaya Geologi",
+  "short_name": "GEO-SENTINEL",
+  "description": "Analisis kedekatan bahaya geologi dan peringatan dini per titik. Data: MAGMA Indonesia, PVMBG.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0e0e10",
+  "theme_color": "#141416",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/logo-mark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/logo-mark-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-mark-64.png",
+      "sizes": "64x64",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

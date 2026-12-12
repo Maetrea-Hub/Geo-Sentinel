@@ -1,0 +1,97 @@
+{
+  "_catatan": "Allowlist layer WMS MAGMA (workspace pmbgi), nama dari PVMBG lewat kanal resmi. 'template' berisi {year}/{month} (bulan tanpa nol di depan). 'fields' memetakan atribut GetFeatureInfo ke label tampilan; kind: level (chip skala bahaya), status (level gunung api), km (meter → km), text.",
+  "layers": [
+    {
+      "id": "pmbgi:KRB_GA_2023_KSP",
+      "label": "Kawasan Rawan Bencana gunung api",
+      "group": "Gunung api",
+      "hazard": "volcano",
+      "opacity": 0.5,
+      "fields": [
+        { "key": "namobj", "label": "Gunung api" },
+        { "key": "indga", "label": "Kawasan", "kind": "krb" },
+        { "key": "remark", "label": "Keterangan" },
+        { "key": "thterbit", "label": "Tahun peta" }
+      ]
+    },
+    {
+      "id": "pmbgi:ga_rek",
+      "label": "Zona rekomendasi gunung api",
+      "group": "Gunung api",
+      "hazard": "volcano",
+      "opacity": 0.5,
+      "fields": [
+        { "key": "NAMOBJ", "label": "Gunung api" },
+        { "key": "STSAPI", "label": "Status saat zona ditetapkan", "kind": "status" },
+        { "key": "REKOM", "label": "Rekomendasi" },
+        { "key": "RADUM", "label": "Radius umum", "kind": "km" },
+        { "key": "THNREK", "label": "Tahun rekomendasi" }
+      ]
+    },
+    {
+      "id": "pmbgi:zkgt_indonesia",
+      "label": "Zona kerentanan gerakan tanah",
+      "group": "Gerakan tanah",
+      "hazard": "ground",
+      "opacity": 0.5,
+      "fields": [
+        { "key": "unsur", "label": "Kerentanan", "kind": "level" },
+        { "key": "keterangan", "label": "Keterangan" },
+        { "key": "wilayah", "label": "Wilayah" },
+        { "key": "tahun", "label": "Tahun peta" }
+      ]
+    },
+    {
+      "id": "pmbgi:prakiraan_{year}_{month}",
+      "template": true,
+      "label": "Prakiraan potensi gerakan tanah bulanan",
+      "group": "Gerakan tanah",
+      "hazard": "ground",
+      "opacity": 0.55,
+      "fields": [
+        { "key": "zona_perki", "label": "Prakiraan potensi gerakan tanah", "kind": "level" },
+        { "key": "unsur", "label": "Kerentanan dasar", "kind": "level" },
+        { "key": "keterangan", "label": "Keterangan kerentanan" },
+        { "key": "wilayah", "label": "Wilayah" }
+      ]
+    },
+    {
+      "id": "pmbgi:krb_gempa_bumi_indonesia",
+      "label": "Kawasan Rawan Bencana gempa bumi",
+      "group": "Gempa bumi",
+      "hazard": "earthquake",
+      "opacity": 0.45,
+      "fields": [
+        { "key": "kelas", "label": "Kelas", "kind": "level" },
+        { "key": "namobj", "label": "Keterangan" }
+      ]
+    },
+    {
+      "id": "pmbgi:krb_tsunami_indonesia",
+      "label": "Kawasan Rawan Bencana tsunami",
+      "group": "Tsunami",
+      "hazard": "tsunami",
+      "opacity": 0.55,
+      "fields": [
+        { "key": "unsur", "label": "Kelas", "kind": "level" },
+        { "key": "keterangan", "label": "Keterangan" },
+        { "key": "wilayah", "label": "Wilayah" },
+        { "key": "tahun", "label": "Tahun peta" }
+      ]
+    },
+    {
+      "id": "pmbgi:peta_potensi_tsunami_indonesia",
+      "label": "Potensi tsunami (pemodelan)",
+      "group": "Tsunami",
+      "hazard": "tsunami",
+      "opacity": 0.55,
+      "fields": [
+        { "key": "krb", "label": "Potensi", "kind": "level" },
+        { "key": "tinggi_tsu", "label": "Tinggi tsunami pemodelan (m)" },
+        { "key": "sumber", "label": "Sumber pemodelan" },
+        { "key": "keterangan", "label": "Metode" },
+        { "key": "provinsi", "label": "Provinsi" }
+      ]
+    }
+  ]
+}

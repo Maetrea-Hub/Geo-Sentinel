@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+server/data/
+dist/
+*.log
+.DS_Store
+
+# Dokumen panitia & berkas lokal: tidak ikut dipublikasikan
+RulesFolder/
+.vscode/
+server/scripts/probe.js
