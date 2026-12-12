@@ -1,5 +1,5 @@
 import { ExplainText } from './Explain';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Database, CircleAlert, LoaderCircle, RotateCw } from 'lucide-react';
 import { fmtTime, fmtAgo } from './api';
 import { STATUS_COLOR, VolcanoIcon, DANGER, DANGER_GRADIENT, DANGER_STEPS, KRB_COLOR } from './icons';
@@ -86,14 +86,29 @@ export function KrbBadge({ level }) {
   );
 }
 
+const asStale = (data) => (data?.meta ? { ...data, meta: { ...data.meta, stale: true } } : data);
+
+/**
+ * Muat data. Bila pemuatan ULANG gagal (jaringan putus sebentar), data terakhir tetap dikembalikan dengan tanda `stale`
+ * bersama galatnya, supaya peta dan ringkasan tidak mendadak kosong.
+ */
 export function useAsync(fn, deps = []) {
   const [state, setState] = useState({ loading: true, data: null, error: null });
   const [tick, setTick] = useState(0);
+  const loadedFor = useRef(null); // deps milik data yang sedang tampil
   useEffect(() => {
     let alive = true;
     fn()
-      .then((data) => alive && setState({ loading: false, data, error: null }))
-      .catch((error) => alive && setState({ loading: false, data: null, error }));
+      .then((data) => {
+        if (!alive) return;
+        loadedFor.current = deps;
+        setState({ loading: false, data, error: null });
+      })
+      .catch((error) => {
+        if (!alive) return;
+        const same = loadedFor.current?.every((d, i) => Object.is(d, deps[i]));
+        setState((s) => ({ loading: false, data: same ? asStale(s.data) : null, error }));
+      });
     return () => {
       alive = false;
     };

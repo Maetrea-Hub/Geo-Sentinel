@@ -4,6 +4,7 @@
 import crypto from 'node:crypto';
 import { config } from './config.js';
 import { noteSource } from './external.js';
+import { retryAfterMs } from './magma.js';
 
 const MAX_MESSAGE_BYTES = 3800; // di atas 4.096 byte ntfy mengubah pesan menjadi lampiran
 const MAX_TITLE_CHARS = 200;
@@ -66,6 +67,6 @@ async function post(message) {
   if (res.ok) return;
   const e = new Error(`ntfy HTTP ${res.status}`);
   e.code = res.status;
-  e.retryAfterMs = (Number(res.headers.get('retry-after')) || 0) * 1000;
+  e.retryAfterMs = retryAfterMs(res.headers.get('retry-after'), 0);
   throw e;
 }

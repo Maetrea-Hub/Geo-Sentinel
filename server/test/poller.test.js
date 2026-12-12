@@ -1,7 +1,7 @@
 // Putaran pemantau penuh dengan sumber tiruan: dokumen CAP yang gagal dulu, dan ubin peta yang macet.
 import { test, before, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { db, kvSet } from '../src/db.js';
+import { db } from '../src/db.js';
 import { pollOnce } from '../src/alerts.js';
 import { wmsTile, pointZones, availablePeriods, wmsLayers } from '../src/wms.js';
 

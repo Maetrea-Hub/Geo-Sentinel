@@ -6,7 +6,7 @@ Langkah instalasi dasar ada di [README](../README.md#instalasi). Halaman ini mem
 
 ## Variabel lingkungan
 
-Semua pengaturan ada di `server/.env`, disalin dari [server/.env.example](../server/.env.example). Berkas `.env` tidak boleh masuk repositori.
+Semua pengaturan ada di `server/.env`, disalin dari [server/.env.example](../server/.env.example). Berkas `.env` tidak boleh masuk repositori. Di layanan hosting, isi variabelnya lewat panel pengaturan; berkas `.env` tidak diperlukan.
 
 | Variabel | Wajib | Isi |
 |---|---|---|
@@ -15,7 +15,7 @@ Semua pengaturan ada di `server/.env`, disalin dari [server/.env.example](../ser
 | `MAGMA_ACCESS_UNTIL` | | Batas akses kredensial, ditampilkan di status pemantauan |
 | `PUBLIC_URL` | Saat daring | Alamat HTTPS aplikasi, dipakai untuk tautan di pesan peringatan |
 | `PORT`, `HOST` | | Awalnya `8787` dan `0.0.0.0`. Isi `HOST=127.0.0.1` di belakang proksi pada mesin yang sama |
-| `TRUST_PROXY` | | Proksi yang dipercaya untuk alamat IP pengunjung. Awalnya `loopback` |
+| `TRUST_PROXY` | Bila proksi di mesin lain | Proksi yang dipercaya untuk alamat IP pengunjung: `loopback` (awalnya), `uniquelocal` untuk jaringan privat, atau IP/subnet, dipisah koma |
 | `DATA_DIR` | | Folder basis data SQLite |
 | `CORS_ORIGIN` | | Alamat tampilan saat pengembangan |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Untuk notifikasi browser | Kunci Web Push |
@@ -52,19 +52,41 @@ Pengguna mengaktifkannya di **Peringatan → Notifikasi browser**. Notifikasi te
 
 HTTPS wajib untuk demo daring dan untuk notifikasi browser.
 
+### Di server sendiri (VPS)
+
 1. Bangun tampilan dengan `npm run build` di folder `web`. Server langsung menyajikan hasilnya dari `web/dist`.
 2. Di `server/.env`, isi `PUBLIC_URL` dengan alamat HTTPS dan `HOST=127.0.0.1`.
 3. Jalankan server dengan `npm start`, lalu pasang proksi HTTPS di depannya. Contoh `Caddyfile`:
 
    ```
    geosentinel.example.id {
+     encode zstd gzip
      reverse_proxy 127.0.0.1:8787
    }
    ```
 
+   `encode` memperkecil unduhan pertama dari ±750 KB menjadi ±225 KB.
 4. Bila proksi berada di mesin lain, isi `TRUST_PROXY` dengan alamat IP-nya, dan buka `HOST` hanya untuk jaringan itu.
 
-Cadangkan folder `DATA_DIR` (awalnya `server/data`). Isinya arsip laporan, titik pantauan, langganan notifikasi, dan token MAGMA, jadi perlakukan sebagai data rahasia.
+### Di layanan hosting aplikasi
+
+| Pengaturan | Isi |
+|---|---|
+| Perintah build | `npm ci --prefix web && npm run build --prefix web && npm ci --omit=dev --prefix server` |
+| Perintah jalan | `npm start --prefix server` |
+| Versi Node.js | 26 |
+| Variabel | `MAGMA_APP_ID`, `MAGMA_SECRET_KEY`, `PUBLIC_URL`, `DATA_DIR`, `TRUST_PROXY=loopback,uniquelocal`. `PORT` biasanya diisi oleh layanannya |
+| Penyimpanan | **Disk tetap** untuk `DATA_DIR` |
+| Jumlah server | **Tepat satu**, selalu menyala |
+
+Layanan tanpa disk tetap atau yang tidur saat sepi tidak cocok: pemantau peringatan harus berjalan terus, dan tanpa disk tetap token hilang setiap pemasangan ulang.
+
+### Yang perlu diketahui sebelum memasang
+
+- **Satu kredensial untuk satu server.** Login MAGMA dibatasi sekali per jam. Bila gagal karena kredensial salah, percobaan berikutnya baru dikirim satu jam kemudian.
+- **Bawa arsipnya.** Server baru mulai dengan arsip kosong, dan setelah akses API berakhir arsip itu tidak bisa diisi lagi. Hentikan server lama, lalu salin isi `server/data` ke `DATA_DIR` yang baru. Dengan arsip ini semua halaman tetap terbuka walau MAGMA tidak bisa dihubungi, berlabel "Data lama".
+- **Jangan mengganti kunci VAPID** setelah ada pelanggan notifikasi browser. Bila diganti, setiap pengguna harus mengaktifkan notifikasinya lagi.
+- **Cadangkan `DATA_DIR`.** Isinya arsip laporan, titik pantauan, langganan notifikasi, dan token MAGMA, jadi perlakukan sebagai data rahasia.
 
 ## Saat pertama kali berjalan
 
@@ -78,6 +100,7 @@ Jalankan di folder `server`:
 |---|---|
 | `npm test` | Menjalankan semua pengujian dengan basis data sementara |
 | `npm run build:places` | Memperbarui nama wilayah dari OpenStreetMap (`server/assets/places-id.json`) |
+| `npm run build:facilities` | Mengambil fasilitas di sekitar gunung Level II ke atas yang belum ada di `server/assets/facilities-id.json` atau lebih tua dari 30 hari. Tambahkan kode gunung untuk mengambil gunung tertentu, misalnya `npm run build:facilities -- SMR MER` |
 | `npm run licenses` | Menyusun ulang `THIRD_PARTY_LICENSES.md` dari paket yang terpasang |
 | `npm audit` | Memeriksa kerentanan dependensi |
 
@@ -98,11 +121,11 @@ server/
     alerts.js, ntfy.js              pemantau, geofence, prioritas, dan pengiriman
     external.js, rain.js, usgs.js   data pendamping
     places.js                       nama wilayah untuk label peta
-  assets/                           daftar layer WMS dan nama wilayah
+  assets/                           daftar layer WMS, nama wilayah, dan fasilitas
   test/                             pengujian otomatis (node:test)
 web/
   src/
-    App.jsx, api.js                 kerangka halaman dan pengambilan data
+    App.jsx, api.js, storage.js     kerangka halaman, pengambilan data, dan penyimpanan di perangkat
     Dashboard, AnalysisPage, GeofencePage, AlertsPage,
     VolcanoPage, SummaryPage, AboutPage    halaman
     MapView.jsx, leaflet.jsx        peta multi-bahaya dan pembungkus Leaflet

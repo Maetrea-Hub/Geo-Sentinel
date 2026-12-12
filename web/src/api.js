@@ -1,11 +1,14 @@
 // Semua data diambil dari backend GEO-SENTINEL (bukan langsung dari MAGMA) sesuai aturan.
-const USER_KEY = 'gs_user_id';
-if (!localStorage.getItem(USER_KEY) && localStorage.getItem('hr_user_id')) localStorage.setItem(USER_KEY, localStorage.getItem('hr_user_id'));
+import { storage } from './storage';
 
-async function request(path, { method = 'GET', body, auth = false } = {}) {
+const USER_KEY = 'gs_user_id';
+if (!storage.get(USER_KEY) && storage.get('hr_user_id')) storage.set(USER_KEY, storage.get('hr_user_id'));
+
+async function request(path, { method = 'GET', body, auth = false, again = false } = {}) {
   const headers = {};
   if (body) headers['Content-Type'] = 'application/json';
-  if (auth) headers['X-User-Id'] = await ensureUser();
+  const userId = auth ? await ensureUser() : null;
+  if (userId) headers['X-User-Id'] = userId;
   const res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
   // Mode luring: service worker menandai jawaban dari salinan tersimpan (lihat public/sw.js)
@@ -14,7 +17,10 @@ async function request(path, { method = 'GET', body, auth = false } = {}) {
     window.dispatchEvent(new CustomEvent(off ? 'gs-offline' : 'gs-fresh', { detail: off ? { reason: off, savedAt: res.headers.get('x-gs-saved-at') } : null }));
   }
   if (res.status === 401 && auth) {
-    localStorage.removeItem(USER_KEY); // server tidak mengenal id lama (mis. DB direset)
+    // Server tidak mengenal id ini (mis. basis datanya baru): buat id baru dan ulangi sekali. Id yang sudah diperbarui
+    // oleh permintaan lain yang berjalan bersamaan tidak boleh ikut terhapus.
+    if (storage.get(USER_KEY) === userId) storage.remove(USER_KEY);
+    if (!again) return request(path, { method, body, auth, again: true });
   }
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
   return data;
@@ -22,12 +28,12 @@ async function request(path, { method = 'GET', body, auth = false } = {}) {
 
 let userPromise = null;
 export function ensureUser() {
-  const saved = localStorage.getItem(USER_KEY);
+  const saved = storage.get(USER_KEY);
   if (saved) return Promise.resolve(saved);
   if (!userPromise) {
     userPromise = request('/api/users', { method: 'POST' })
       .then((r) => {
-        localStorage.setItem(USER_KEY, r.userId);
+        storage.set(USER_KEY, r.userId);
         return r.userId;
       })
       .finally(() => {
@@ -44,7 +50,6 @@ export const api = {
   exposure: (code) => request(`/api/volcanoes/${encodeURIComponent(code)}/exposure`),
   earthquakes: () => request('/api/earthquakes'),
   groundMovements: () => request('/api/ground-movements'),
-  eruptions: () => request('/api/eruptions'),
   analyze: (lat, lng) => request(`/api/analyze?lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}`),
   rain: (lat, lng) => request(`/api/rain?lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}`),
   rainMap: () => request('/api/rain/map'),

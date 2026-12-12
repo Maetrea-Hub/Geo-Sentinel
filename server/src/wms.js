@@ -19,7 +19,13 @@ const PERIOD_TTL = 12 * 3600_000;
 const ZONE_TTL = 6 * 3600_000;
 
 db.exec(`CREATE TABLE IF NOT EXISTS blobs (key TEXT PRIMARY KEY, data BLOB NOT NULL, content_type TEXT NOT NULL, fetched_at INTEGER NOT NULL)`);
-setInterval(() => db.prepare('DELETE FROM blobs WHERE fetched_at < ?').run(Date.now() - 2 * LEGEND_TTL), 3600_000).unref();
+setInterval(() => {
+  try {
+    db.prepare('DELETE FROM blobs WHERE fetched_at < ?').run(Date.now() - 2 * LEGEND_TTL);
+  } catch (e) {
+    console.warn('[wms] pembersihan tile:', e.message);
+  }
+}, 3600_000).unref();
 
 let layersCache = null;
 export function wmsLayers() {

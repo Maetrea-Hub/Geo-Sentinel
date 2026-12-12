@@ -143,6 +143,7 @@ export default function MapView({
   const periodOf = (l) => (l.template ? wmsPeriod[l.index] || l.defaultPeriod : null);
   const pq = (l) => (periodOf(l) ? `?period=${periodOf(l)}` : '');
   const [wmsInfo, setWmsInfo] = useState(null);
+  const lastInfo = useRef(0); // hanya jawaban untuk klik terakhir yang ditampilkan
   const activeWms = wms.filter((l) => wmsOn[l.index]);
 
   // Klik peta: teruskan ke induk; bila layer WMS aktif, ambil juga atribut zona di titik itu.
@@ -151,8 +152,9 @@ export default function MapView({
     if (!activeWms.length) return;
     const z = Math.max(4, Math.min(17, Math.round(mapRef.current?.getZoom() || 10)));
     setWmsInfo({ loading: true, lat, lng });
+    const turn = ++lastInfo.current;
     const results = await Promise.all(activeWms.map((l) => api.wmsInfo(l.index, lat, lng, z, periodOf(l)).catch((e) => ({ layer: { label: l.label }, error: e.message, features: [] }))));
-    setWmsInfo({ lat, lng, results });
+    if (turn === lastInfo.current) setWmsInfo({ lat, lng, results });
   }
   const avoid = useMemo(() => volcanoes.filter((v) => Number.isFinite(v.lat)).map((v) => [v.lat, v.lng]), [volcanoes]);
   const [basemap, setBasemap] = useState('satelit');

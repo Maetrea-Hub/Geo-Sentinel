@@ -1,11 +1,12 @@
 // Sakelar data pendamping (USGS, curah hujan): diingat di perangkat, dan pemuatan berkala hanya berjalan saat aktif.
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { storage } from './storage';
 
 /** Nilai hidup/mati yang dipakai bersama beberapa komponen dan disimpan di localStorage. */
 export function createSwitch(key, initial) {
   const listeners = new Set();
   const isOn = () => {
-    const v = localStorage.getItem(key);
+    const v = storage.get(key);
     return v == null ? initial : v === '1';
   };
   const subscribe = (f) => {
@@ -14,7 +15,7 @@ export function createSwitch(key, initial) {
   };
   return {
     set(on) {
-      localStorage.setItem(key, on ? '1' : '0');
+      storage.set(key, on ? '1' : '0');
       listeners.forEach((f) => f());
     },
     use: () => useSyncExternalStore(subscribe, isOn),

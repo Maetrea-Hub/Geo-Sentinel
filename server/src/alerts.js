@@ -149,7 +149,8 @@ async function sendVia(channel, rowId, delivered, send, n = 0) {
     delivered[channel] = `gagal: ${e.statusCode || e.message}`;
     console.warn(`[${channel}] gagal kirim (percobaan ${n + 1}):`, e.statusCode || e.message);
     if (n < RETRY_DELAYS.length && !isPermanent(e)) {
-      setTimeout(() => sendVia(channel, rowId, delivered, send, n + 1), Math.max(RETRY_DELAYS[n], e.retryAfterMs || 0));
+      const again = () => sendVia(channel, rowId, delivered, send, n + 1).catch((x) => console.warn(`[${channel}] status kirim tidak tersimpan:`, x.message));
+      setTimeout(again, Math.max(RETRY_DELAYS[n], e.retryAfterMs || 0));
     }
   }
   db.prepare('UPDATE alerts SET delivered = ? WHERE id = ?').run(JSON.stringify(delivered), rowId);
@@ -744,7 +745,13 @@ export function startPoller(intervalMs = 60_000) {
       .then(warmOverview)
       .catch((e) => console.warn('[poller]', e.message));
   setTimeout(run, 5_000);
-  setInterval(cleanup, 12 * 3600_000).unref();
+  setInterval(() => {
+    try {
+      cleanup();
+    } catch (e) {
+      console.warn('[pembersihan]', e.message);
+    }
+  }, 12 * 3600_000).unref();
   return setInterval(run, intervalMs);
 }
 

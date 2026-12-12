@@ -9,6 +9,8 @@ import AlertsPage from './AlertsPage';
 import AboutPage from './AboutPage';
 import { GeofenceIcon } from './icons';
 import { api, fmtAgo } from './api';
+import { storage } from './storage';
+import ErrorBoundary from './ErrorBoundary';
 import { PageSource } from './components';
 
 function useHashRoute() {
@@ -92,7 +94,7 @@ export default function App() {
       api
         .alerts({ limit: 100 })
         .then((a) => {
-          const seen = Number(localStorage.getItem('gs_alerts_seen_at') || 0);
+          const seen = Number(storage.get('gs_alerts_seen_at') || 0);
           setAlertCount(a.filter((x) => x.created_at > seen).length);
         })
         .catch(() => {});
@@ -152,7 +154,9 @@ export default function App() {
           </span>
         </div>
       )}
-      <main>{page}</main>
+      <main>
+        <ErrorBoundary key={path}>{page}</ErrorBoundary>
+      </main>
       {/* Dashboard menulis pernyataannya sendiri karena datanya datang dari beberapa bagian */}
       {path !== '/ringkasan' && page.type !== Dashboard && <PageSource parts={[{ label: 'status gunung api', meta: fresh }]} offline={Boolean(offline)} />}
       <nav className="bottomnav">

@@ -6,6 +6,16 @@ function req(name) {
   return v;
 }
 
+/**
+ * Daftar IP/subnet proksi, atau nama `loopback`, `linklocal`, `uniquelocal`. `true` dan jumlah proksi ditolak: yang pertama
+ * membuat alamat IP pengunjung bisa dipalsukan, yang kedua diabaikan Fastify sehingga semua pengunjung terhitung satu IP.
+ */
+export function parseTrustProxy(v) {
+  const t = String(v ?? '').trim();
+  if (/^(true|false|\d+)$/i.test(t)) throw new Error(`TRUST_PROXY="${t}" tidak didukung. Isi dengan loopback, uniquelocal, atau IP/subnet proksi, dipisah koma.`);
+  return t || 'loopback';
+}
+
 export const config = {
   baseUrl: (process.env.MAGMA_BASE_URL || 'https://vsi.esdm.go.id/data').replace(/\/$/, ''),
   appId: req('MAGMA_APP_ID'),
@@ -14,7 +24,7 @@ export const config = {
   // Di belakang reverse proxy di mesin yang sama, isi 127.0.0.1 agar port ini tidak terbuka langsung ke internet
   host: process.env.HOST || '0.0.0.0',
   // Proxy yang dipercaya untuk X-Forwarded-For (IP asli pengunjung). Default hanya proxy di mesin yang sama.
-  trustProxy: process.env.TRUST_PROXY || 'loopback',
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
   dataDir: path.resolve(process.env.DATA_DIR || './data'),
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   // Kanal peringatan ntfy: server publik atau server ntfy sendiri; kosongkan (NTFY_BASE_URL=) untuk mematikan

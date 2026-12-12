@@ -19,6 +19,7 @@ import {
   PlayCircle,
 } from 'lucide-react';
 import { api, fmtTime, fmtAgo } from './api';
+import { storage } from './storage';
 import { ExplainText } from './Explain';
 import { useAsync, Loading, ErrorBox, Panel } from './components';
 import { VolcanoIcon, QuakeIcon, LandslideIcon, UsgsIcon, HAZARD_COLOR, STATUS_COLOR, USGS_COLOR } from './icons';
@@ -520,7 +521,7 @@ export default function AlertsPage() {
   const [fKind, setFKind] = useState('all');
   const [fPoint, setFPoint] = useState('');
   const [fSev, setFSev] = useState(1);
-  const [seenBefore] = useState(() => Number(localStorage.getItem(SEEN_KEY) || 0));
+  const [seenBefore] = useState(() => Number(storage.get(SEEN_KEY) || 0));
   const reloadMe = me.reload;
 
   async function load(append = false) {
@@ -543,7 +544,7 @@ export default function AlertsPage() {
       })
       .catch(setError);
     // Tandai sudah dibaca saat halaman dibuka (penanda "Baru" tetap tampil untuk kunjungan ini)
-    localStorage.setItem(SEEN_KEY, String(Date.now()));
+    storage.set(SEEN_KEY, Date.now());
     window.dispatchEvent(new Event('gs-alerts-seen'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -553,19 +554,24 @@ export default function AlertsPage() {
       const r = await api.simulate(type);
       setMsg(r.sent ? `${r.sent} peringatan simulasi dikirim ke titik Anda.` : r.note);
       await load();
-      localStorage.setItem(SEEN_KEY, String(Date.now()));
+      storage.set(SEEN_KEY, Date.now());
+      return r.sent;
     } catch (e) {
       setMsg(e.message);
+      return 0;
     }
   }
   async function runScenario() {
+    let sent = 0;
     for (let i = 0; i < SCENARIO.length; i++) {
       setScenario({ step: i + 1, label: SCENARIO[i][1] });
-      await simulate(SCENARIO[i][0]);
+      const n = await simulate(SCENARIO[i][0]);
+      if (!n) break; // penyebabnya sudah ditulis simulate(), mis. belum ada titik pantauan
+      sent++;
       if (i < SCENARIO.length - 1) await new Promise((r) => setTimeout(r, 4000));
     }
     setScenario(null);
-    setMsg('Skenario selesai: 3 peringatan SIMULASI dengan prioritas dan alasan berbeda dikirim ke titik pertama Anda.');
+    if (sent === SCENARIO.length) setMsg('Skenario selesai: 3 peringatan SIMULASI dengan prioritas dan alasan berbeda dikirim ke titik Anda.');
   }
   async function test() {
     setTesting(true);

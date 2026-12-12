@@ -1,14 +1,30 @@
 // M2 Analisis paparan: fasilitas OSM di sekitar gunung api → jarak, di dalam radius resmi?, zona KRB resmi.
 // Data fasilitas © kontributor OpenStreetMap (ODbL). Zona KRB dari endpoint my-location MAGMA.
+// Sumber utama fasilitas: berkas statis server/assets/facilities-id.json (dibuat dengan `npm run build:facilities`).
+// Server publik Overpass hanya ditanya untuk gunung yang belum ada di berkas itu.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { kvGet, kvSet } from './db.js';
-import { detached } from './magma.js';
+import { limiter } from './limit.js';
+import { detached, retryAfterMs } from './magma.js';
 import { distanceKm } from './geo.js';
 import { getVolcanoes, myLocation } from './services.js';
 
 const OVERPASS = 'https://overpass-api.de/api/interpreter';
 const OSM_TTL = 7 * 24 * 3600_000;
+const OVERPASS_TIMEOUT_MS = 90_000; // kuerinya sendiri dibatasi 60 detik
+const overpassLane = limiter(1); // server publik: satu permintaan pada satu waktu, walau banyak halaman gunung dibuka
 const MAX_CLASSIFY = 1000; // batasi panggilan my-location per gunung (±3 menit pada 5 permintaan/detik, hasilnya di-cache 30 hari)
+export const FACILITIES_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/facilities-id.json');
+export const CATEGORIES = ['pendidikan', 'kesehatan', 'ibadah', 'permukiman'];
+const USER_AGENT = 'GEO-SENTINEL/1.0 (open-source hackathon project)';
 const jobs = new Map();
+let fileCache;
+
+/** Area analisis: 3× radius resmi (min 10 km, maks 20 km) agar zona KRB I di luar radius ikut terlihat. */
+export const MAX_AREA_KM = 20;
+export const areaKmFor = (officialKm) => Math.min(MAX_AREA_KM, Math.max(10, (officialKm || 0) * 3));
 
 const CATEGORY = (tags) => {
   if (tags.amenity === 'school' || tags.amenity === 'kindergarten' || tags.amenity === 'college' || tags.amenity === 'university') return 'pendidikan';
@@ -18,10 +34,42 @@ const CATEGORY = (tags) => {
   return 'lainnya';
 };
 
+/** Fasilitas dari berkas statis, disaring ke radius yang diminta; null bila gunungnya belum ada di berkas. */
+export function facilitiesFromFile(v, radiusKm) {
+  if (fileCache === undefined) {
+    try {
+      fileCache = JSON.parse(fs.readFileSync(FACILITIES_FILE, 'utf8'));
+    } catch (e) {
+      if (e.code !== 'ENOENT') console.warn('[fasilitas]', e.message);
+      fileCache = null;
+    }
+  }
+  const entry = fileCache?.volcanoes?.[v.code];
+  if (!entry || radiusKm > fileCache.radiusKm) return null;
+  return {
+    at: entry.at,
+    items: entry.items
+      .map(([name, category, lat, lng], i) => ({ id: `${v.code}-${i}`, name, category: CATEGORIES[category], lat, lng }))
+      .filter((f) => distanceKm(v.lat, v.lng, f.lat, f.lng) <= radiusKm),
+  };
+}
+
 async function fetchFacilities(v, radiusKm) {
+  const stored = facilitiesFromFile(v, radiusKm);
+  if (stored) return stored;
   const key = `osm:${v.code}:${radiusKm}`;
   const hit = kvGet(key);
-  if (hit && Date.now() - hit.fetchedAt < OSM_TTL) return hit.value;
+  if (hit && Date.now() - hit.fetchedAt < OSM_TTL) return { items: hit.value, at: new Date(hit.fetchedAt).toISOString() };
+  const items = await overpassLane(() => fetchFromOverpass(v, radiusKm)).catch((e) => {
+    console.warn(`[fasilitas] ${v.code}: ${e.message}`);
+    throw new Error('server data OpenStreetMap sedang penuh atau tidak menjawab. Coba lagi beberapa menit lagi.');
+  });
+  kvSet(key, items);
+  return { items, at: new Date().toISOString() };
+}
+
+/** Satu permintaan ke server publik Overpass untuk fasilitas di sekitar satu gunung. */
+export async function fetchFromOverpass(v, radiusKm, userAgent = USER_AGENT) {
   const r = Math.round(radiusKm * 1000);
   const q = `[out:json][timeout:60];
 (
@@ -31,12 +79,15 @@ async function fetchFacilities(v, radiusKm) {
 out center tags;`;
   const res = await fetch(OVERPASS, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'GEO-SENTINEL/0.2 (hackathon prototype)' },
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': userAgent },
     body: 'data=' + encodeURIComponent(q),
+    signal: AbortSignal.timeout(OVERPASS_TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`Overpass HTTP ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`Overpass HTTP ${res.status}`), { status: res.status, retryAfterMs: retryAfterMs(res.headers.get('retry-after'), 0) });
   const body = await res.json();
-  const items = (body.elements || [])
+  // Overpass menjawab 200 walau kuerinya terputus; hasil yang tidak lengkap tidak boleh dipakai sebagai "segini saja"
+  if (/error|timed out/i.test(body.remark || '')) throw new Error(`Overpass: ${body.remark}`);
+  return (body.elements || [])
     .map((el) => ({
       id: `${el.type}/${el.id}`,
       name: el.tags?.name || null,
@@ -45,8 +96,6 @@ out center tags;`;
       lng: el.lon ?? el.center?.lon,
     }))
     .filter((f) => Number.isFinite(f.lat) && Number.isFinite(f.lng));
-  kvSet(key, items);
-  return items;
 }
 
 async function run(code) {
@@ -56,10 +105,9 @@ async function run(code) {
     const v = volcanoes.find((x) => x.code === code);
     if (!v) throw new Error('Gunung tidak ditemukan');
     const officialKm = v.radii[0]?.km || null;
-    // Area analisis: 3× radius resmi (min 10 km, maks 20 km) agar zona KRB I di luar radius ikut terlihat.
-    const areaKm = Math.min(20, Math.max(10, (officialKm || 0) * 3));
+    const areaKm = areaKmFor(officialKm);
     job.state = 'osm';
-    const facilities = await fetchFacilities(v, areaKm);
+    const { items: facilities, at: facilitiesAt } = await fetchFacilities(v, areaKm);
     for (const f of facilities) f.distanceKm = Math.round(distanceKm(v.lat, v.lng, f.lat, f.lng) * 100) / 100;
     facilities.sort((a, b) => a.distanceKm - b.distanceKm);
     job.state = 'krb';
@@ -87,7 +135,8 @@ async function run(code) {
       summary,
       facilities,
       computedAt: new Date().toISOString(),
-      attribution: 'Zona KRB & radius: MAGMA Indonesia, PVMBG. Fasilitas: © kontributor OpenStreetMap (ODbL).',
+      facilitiesAt,
+      attribution: `Zona KRB & radius: MAGMA Indonesia, PVMBG. Fasilitas: © kontributor OpenStreetMap (ODbL), data ${tanggal(facilitiesAt)}.`,
     };
     kvSet(`exposure:${code}`, result);
     job.state = 'done';
@@ -98,8 +147,10 @@ async function run(code) {
   }
 }
 
+const tanggal = (iso) => new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date(iso));
+
 export function summarize(facilities, officialKm) {
-  const cats = ['pendidikan', 'kesehatan', 'ibadah', 'permukiman'];
+  const cats = CATEGORIES;
   const empty = () => Object.fromEntries(cats.map((c) => [c, 0]));
   const s = { insideRadius: empty(), krb3: empty(), krb2: empty(), krb1: empty(), unknown: empty(), total: empty() };
   for (const f of facilities) {

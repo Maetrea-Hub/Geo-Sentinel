@@ -14,7 +14,6 @@ import {
   getVolcano,
   getEarthquakes,
   getGroundMovements,
-  getRecentEruptions,
   analyzePoint,
   normalizeEq,
   normalizeGm,
@@ -146,7 +145,6 @@ app.get('/api/volcanoes/:code/exposure', { schema: { params: { type: 'object', p
 
 app.get('/api/earthquakes', async () => getEarthquakes());
 app.get('/api/ground-movements', async () => getGroundMovements());
-app.get('/api/eruptions', async () => getRecentEruptions());
 
 app.get('/api/analyze', { schema: { querystring: latLngQuery } }, async (req, reply) => {
   const { lat, lng } = req.query;
@@ -417,15 +415,38 @@ app.post(
 
 // ---------- Frontend (hasil build) ----------
 const webDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../web/dist');
+const HASHED = /[\\/]assets[\\/]/; // nama berkasnya memuat sidik isi, jadi tidak pernah berubah
 if (fs.existsSync(webDist)) {
-  await app.register(fastifyStatic, { root: webDist });
-  app.setNotFoundHandler((req, reply) => (req.url.startsWith('/api/') ? reply.code(404).send({ error: 'Tidak ditemukan' }) : reply.sendFile('index.html')));
+  await app.register(fastifyStatic, {
+    root: webDist,
+    cacheControl: false,
+    setHeaders: (reply, file) => reply.header('Cache-Control', HASHED.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache'),
+  });
+  app.setNotFoundHandler((req, reply) => {
+    // Berkas yang tidak ada (mis. skrip dari versi sebelum pemasangan ulang) harus 404; halaman HTML sebagai gantinya membuat aplikasi kosong
+    const isPage = req.method === 'GET' && !req.url.startsWith('/api/') && !/\.\w{1,12}$/.test(req.url.split('?')[0]);
+    return isPage ? reply.sendFile('index.html') : reply.code(404).send({ error: 'Tidak ditemukan' });
+  });
+} else {
+  console.warn('Tampilan web belum dibangun: jalankan `npm run build` di folder web, lalu nyalakan ulang server.');
 }
 
 await app.listen({ port: config.port, host: config.host });
 console.log(`GEO-SENTINEL server di http://localhost:${config.port}`);
 startPoller();
-startBackfill({ normEq: normalizeEq, normGm: normalizeGm, normVen: normalizeVen });
+startBackfill({ normEq: normalizeEq, normGm: normalizeGm, normVen: normalizeVen }).catch((e) => console.warn('[backfill] berhenti:', e.message));
 // Panaskan daftar layer WMS (cek periode prakiraan) agar permintaan pertama pengguna tidak lambat
 setTimeout(() => import('./wms.js').then((w) => w.layerList()).catch(() => {}), 3_000);
+
+// Dihentikan oleh layanan hosting atau Ctrl+C: selesaikan permintaan yang berjalan, tutup basis data, lalu keluar.
+let stopping = false;
+async function stop() {
+  if (stopping) return;
+  stopping = true;
+  setTimeout(() => process.exit(0), 8_000).unref(); // jangan menunggu unduhan sumber yang macet
+  await app.close().catch(() => {});
+  db.close();
+  process.exit(0);
+}
+for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, stop);
 

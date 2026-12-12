@@ -129,7 +129,7 @@ Saat pertama kali berjalan, arsip kejadian terisi bertahap selama beberapa menit
 
 | Perintah | Folder | Kegunaan |
 |---|---|---|
-| `npm test` | `server` | 62 pengujian otomatis, tanpa jaringan dan tanpa kredensial |
+| `npm test` | `server` | Pengujian otomatis, tanpa jaringan dan tanpa kredensial |
 | `npm run dev` | `server`, `web` | Mode pengembangan; tampilan di `http://localhost:5173` |
 | `npm run lint` | `web` | Pemeriksaan kode tampilan |
 
@@ -177,7 +177,6 @@ Kode sumber GEO-SENTINEL buatan Tim Mundur tidak disertai lisensi terpisah. Peng
 | lucide-react | 1.89.0 | npm | ISC |
 | vite (pengembangan) | 8.4.2 | npm | MIT |
 | @vitejs/plugin-react (pengembangan) | 6.3.1 | npm | MIT |
-| @types/react, @types/react-dom (pengembangan) | 19.3.3, 19.3.0 | npm | MIT |
 | oxlint (pengembangan) | 1.97.0 | npm | MIT |
 
 Paket turunan beserta hak cipta dan teks lisensinya ada di [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

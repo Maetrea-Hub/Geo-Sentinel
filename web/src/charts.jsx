@@ -442,41 +442,6 @@ export function CompareBars({ rows, color = ACCENT, unit = '', decimals = 0, ref
   );
 }
 
-/** Garis tren mini (sparkline) 12 bulan; titik terakhir ditandai, bulan berjalan putus-putus. */
-export function Sparkline({ values, color = ACCENT, width = 120, height = 34, partialLast = false, label }) {
-  if (!values?.length) return null;
-  const max = Math.max(1, ...values);
-  const step = values.length > 1 ? (width - 6) / (values.length - 1) : 0;
-  const pts = values.map((v, i) => [3 + i * step, height - 4 - (v / max) * (height - 10)]);
-  const full = partialLast ? pts.slice(0, -1) : pts;
-  const line = (p) => p.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-  const area = full.length > 1 ? `${line(full)}L${full[full.length - 1][0].toFixed(1)},${height - 2}L${full[0][0].toFixed(1)},${height - 2}Z` : '';
-  const last = pts[pts.length - 1];
-  return (
-    <svg className="spark" width={width} height={height} role="img" aria-label={label || 'Tren 12 bulan'}>
-      {area && <path d={area} fill={color} opacity="0.16" />}
-      {full.length > 1 && <path d={line(full)} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />}
-      {partialLast && pts.length > 1 && <path d={line(pts.slice(-2))} fill="none" stroke={color} strokeWidth="2" strokeDasharray="3 3" />}
-      <circle cx={last[0]} cy={last[1]} r="3.5" fill={color} stroke="#19191c" strokeWidth="2" />
-    </svg>
-  );
-}
-
-/** Batang mini berlabel untuk membandingkan beberapa rentang (mis. rata-rata per hari 90/30/7 hari). */
-export function MiniBars({ items, color = ACCENT, decimals = 1 }) {
-  const max = Math.max(1e-9, ...items.map((i) => i.value || 0));
-  return (
-    <div className="minibars" role="img" aria-label={items.map((i) => `${i.label} ${fmt(i.value, decimals)}`).join(', ')}>
-      {items.map((i, k) => (
-        <div key={i.label} className="mb">
-          <span className="mb-bar" style={{ height: `${Math.max(6, (i.value / max) * 100)}%`, background: color, opacity: k === items.length - 1 ? 1 : 0.45 }} />
-          <span className="mb-l">{i.label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /**
  * Ubin perbandingan "terbaru vs riwayat". Arah naik/turun selalu ditulis dengan kata + ikon,
  * tidak hanya warna. Ini perbandingan statistik jumlah laporan, bukan penilaian tingkat bahaya.

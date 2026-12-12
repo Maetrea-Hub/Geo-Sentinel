@@ -7,6 +7,7 @@ fs.mkdirSync(config.dataDir, { recursive: true });
 export const db = new DatabaseSync(path.join(config.dataDir, 'geosentinel.db'));
 
 db.exec(`
+PRAGMA busy_timeout = 5000; -- proses lain (skrip, cadangan, server lama yang belum berhenti) sedang menulis: tunggu, jangan gagal
 PRAGMA journal_mode = WAL;
 CREATE TABLE IF NOT EXISTS kv (
   key TEXT PRIMARY KEY,

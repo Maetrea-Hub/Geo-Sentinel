@@ -56,11 +56,13 @@ export function usageToday() {
   return row ? row.count : 0;
 }
 
+const held = () => new MagmaError('Permintaan ke MAGMA sedang ditahan (kuota, token, atau jaringan)', 429);
+
 /** Ambil satu slot kuota. Jika slot per menit penuh, antre (maks. ±65 detik) alih-alih gagal. */
 async function takeQuota() {
   for (let waited = 0; ; ) {
     const now = Date.now();
-    if (now < blockedUntil) throw new MagmaError('Permintaan ke MAGMA sedang ditahan (kuota atau token)', 429);
+    if (now < blockedUntil) throw held();
     while (minuteWindow.length && now - minuteWindow[0] > 60_000) minuteWindow.shift();
     if (minuteWindow.length < config.limits.perMinute) break;
     const wait = 60_000 - (now - minuteWindow[0]) + 50;
@@ -75,12 +77,24 @@ async function takeQuota() {
   ).run(utcDay());
 }
 
+/** Galat sebelum sambungan terbentuk: permintaannya pasti belum sampai ke sumber. */
+const NEVER_SENT = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ENETUNREACH', 'EHOSTUNREACH', 'UND_ERR_CONNECT_TIMEOUT']);
+const OFFLINE_PAUSE_MS = 60_000;
+
+/** Retry-After berupa detik atau tanggal HTTP → milidetik; tidak terbaca → `fallback`. */
+export function retryAfterMs(value, fallback = 60_000, now = Date.now()) {
+  if (value == null || value === '') return fallback;
+  const ms = /^\s*\d+\s*$/.test(value) ? Number(value) * 1000 : Date.parse(value) - now;
+  return Number.isFinite(ms) ? Math.max(0, ms) : fallback;
+}
+
 const loginHeld = () => {
   const last = kvGet(LOGIN_ATTEMPT_KEY);
   return Boolean(last && Date.now() - last.value < HOUR);
 };
 
 async function login() {
+  if (Date.now() < blockedUntil) throw held();
   if (loginHeld()) {
     throw new MagmaError('Login ditahan: sudah ada percobaan login dalam 1 jam terakhir', 429);
   }
@@ -89,7 +103,17 @@ async function login() {
   url.searchParams.set('app_id', config.appId);
   url.searchParams.set('secret_key', config.secretKey);
   // Jangan pernah mencatat URL ini: berisi secret_key.
-  const res = await fetch(url, { method: 'POST', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  let res;
+  try {
+    res = await fetch(url, { method: 'POST', headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  } catch (e) {
+    // Jaringan server belum siap (mis. baru dinyalakan): login belum terkirim, jadi tidak dihitung ke batas 1 kali per jam.
+    if (NEVER_SENT.has(e.cause?.code)) {
+      db.prepare('DELETE FROM kv WHERE key = ?').run(LOGIN_ATTEMPT_KEY);
+      blockedUntil = Math.max(blockedUntil, Date.now() + OFFLINE_PAUSE_MS);
+    }
+    throw e;
+  }
   const body = await res.json().catch(() => ({}));
   if (!res.ok || !body.token) {
     throw new MagmaError(`Login gagal (${res.status}): ${body.message || 'tanpa pesan'}`, res.status);
@@ -151,8 +175,9 @@ async function rawFetch(path, { query, auth = true, accept = 'application/json' 
   const headers = { Accept: accept };
   let token = null;
   if (auth) {
-    await takeQuota();
+    // Token dulu, baru kuota: permintaan yang gagal karena login tertahan tidak pernah dikirim, jadi tidak boleh memakan jatah
     token = await getToken();
+    await takeQuota();
     headers.Authorization = `Bearer ${token}`;
   }
   const options = () => ({ headers, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
@@ -164,14 +189,18 @@ async function rawFetch(path, { query, auth = true, accept = 'application/json' 
     res = await fetchOnceMore(url, options);
   }
   if (res.status === 429) {
-    const retry = Number(res.headers.get('retry-after') || 60);
-    blockedUntil = Date.now() + retry * 1000;
-    throw new MagmaError(`Server membatasi permintaan, coba lagi dalam ${retry} detik`, 429);
+    const retry = retryAfterMs(res.headers.get('retry-after'));
+    blockedUntil = Date.now() + retry;
+    throw new MagmaError(`Server membatasi permintaan, coba lagi dalam ${Math.ceil(retry / 1000)} detik`, 429);
   }
   // Akses ditolak: hormati, jangan diulang. Salinan tersimpan tetap melayani pengguna dengan label "Data lama".
   if (res.status === 403) deniedUntil.set(path, Date.now() + DENIED_PAUSE_MS);
   if (!res.ok) throw new MagmaError(`MAGMA ${path} → HTTP ${res.status}`, res.status);
-  return accept.includes('json') ? res.json() : res.text();
+  if (accept.includes('json')) return res.json();
+  // Halaman pemeliharaan berstatus 200 tidak boleh tersimpan sebagai dokumen CAP (salinannya berlaku berhari-hari)
+  const text = await res.text();
+  if (!/^\uFEFF?\s*<(\?xml|feed|alert)\b/.test(text)) throw new MagmaError(`MAGMA ${path}: jawaban bukan dokumen XML`, 502);
+  return text;
 }
 
 const cacheKey = (path, query) => `api:${path}?${new URLSearchParams(Object.entries(query || {}).filter(([, v]) => v !== undefined && v !== '')).toString()}`;

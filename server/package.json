@@ -2,11 +2,15 @@
   "name": "geo-sentinel-server",
   "version": "1.0.0",
   "description": "Backend GEO-SENTINEL: klien MAGMA, analisis titik, dan peringatan dini",
-  "main": "index.js",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
-    "start": "node --env-file=.env --no-warnings src/index.js",
-    "dev": "node --env-file=.env --no-warnings --watch src/index.js",
-    "build:places": "node --env-file=.env --no-warnings scripts/build-places.js",
+    "start": "node --env-file-if-exists=.env --no-warnings src/index.js",
+    "dev": "node --env-file-if-exists=.env --no-warnings --watch src/index.js",
+    "build:places": "node --env-file-if-exists=.env --no-warnings scripts/build-places.js",
+    "build:facilities": "node --env-file-if-exists=.env --no-warnings scripts/build-facilities.js",
     "licenses": "node scripts/third-party-licenses.js",
     "test": "node --no-warnings --import ./test/env.js --test --test-force-exit \"test/*.test.js\""
   },

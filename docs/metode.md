@@ -74,7 +74,7 @@ Hasilnya berarti *beriringan*, bukan sebab akibat dan bukan prakiraan. Hasil ini
 |---|---|---|
 | **Open-Meteo** (curah hujan) | Lokasi dibulatkan ke 0,1° (±11 km) sebelum dikirim, jadi lokasi persis pengguna tidak keluar dari server. Layer peta memuat ±350 titik kota dan hanya diambil bila dipakai. | Perkiraan model cuaca, bukan alat ukur. Kategori hanya ditulis untuk hujan lebat (50–100 mm/hari) dan sangat lebat (di atas 100 mm/hari). |
 | **USGS** (gempa terkini) | M ≥ 4,5 dalam 7 hari di Indonesia dan sekitarnya. Melengkapi kajian PVMBG yang terbit setelah dikaji. Tidak ada lokasi pengguna yang dikirim. | Data awal; angkanya bisa berbeda dari BMKG dan PVMBG. Tidak dijumlahkan dengan data MAGMA. |
-| **OpenStreetMap** (fasilitas) | Fasilitas di sekitar gunung diambil lewat Overpass, lalu zona KRB-nya diperiksa satu per satu ke MAGMA. | Kelengkapannya bergantung pada pemetaan warga. |
+| **OpenStreetMap** (fasilitas) | Fasilitas di sekitar gunung diambil lewat Overpass, lalu zona KRB-nya diperiksa satu per satu ke MAGMA. | Kelengkapannya bergantung pada pemetaan warga. Tanggal datanya tampil di halaman gunung. |
 
 ## Keterbatasan data sumber
 

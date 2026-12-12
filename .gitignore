@@ -10,4 +10,3 @@ dist/
 # Dokumen panitia & berkas lokal: tidak ikut dipublikasikan
 RulesFolder/
 .vscode/
-server/scripts/probe.js

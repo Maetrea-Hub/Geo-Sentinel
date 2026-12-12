@@ -310,17 +310,19 @@ export default function Dashboard({ offline = false }) {
   const [tab, setTab] = useState('cctv');
   const [analysis, setAnalysis] = useState({ loading: false, data: null, error: null });
 
+  const lastPick = useRef(0); // titik yang diketuk belakangan menang, walau jawaban titik sebelumnya datang lebih lambat
   async function pick(lat, lng) {
+    const turn = ++lastPick.current;
     setPicked({ lat, lng });
     setFocus({ lat, lng, zoom: 9 }); // perbesar agar cincin jarak 5–50 km terlihat
     setTab('lokasi');
     setAnalysis({ loading: true, data: null, error: null });
     try {
       const data = await api.analyze(lat, lng);
-      setAnalysis({ loading: false, data, error: null });
+      if (turn === lastPick.current) setAnalysis({ loading: false, data, error: null });
       return data;
     } catch (error) {
-      setAnalysis({ loading: false, data: null, error });
+      if (turn === lastPick.current) setAnalysis({ loading: false, data: null, error });
       return null;
     }
   }
