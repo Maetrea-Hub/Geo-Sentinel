@@ -36,7 +36,7 @@ await app.register(cors, { origin: config.corsOrigin.split(',') });
 // Peta memuat tile langsung dari EOX/OpenStreetMap; selain itu browser hanya boleh menghubungi server ini.
 const CSP = [
   "default-src 'self'",
-  "img-src 'self' data: blob: https://tiles.maps.eox.at https://*.tile.openstreetmap.org",
+  "img-src 'self' data: blob: https://tiles.maps.eox.at https://tile.openstreetmap.org",
   "style-src 'self' 'unsafe-inline'", // atribut style pada ikon peta & grafik
   "connect-src 'self'",
   "object-src 'none'",

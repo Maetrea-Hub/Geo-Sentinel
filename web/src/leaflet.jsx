@@ -33,6 +33,12 @@ export function MapContainer({ center, zoom, className, children, onClick, onRea
  * Lapisan tile. pane: nama pane khusus (mis. 'labels') yang dibuat di atas lapisan bentuk
  * (lingkaran radius) tetapi di bawah penanda, tanpa menangkap klik.
  */
+/** Atribusi peta dasar, memakai kalimat yang ditetapkan penyedianya. */
+export const CREDIT = {
+  eox: 'EOxCloudless <a href="https://cloudless.eox.at">https://cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>',
+  osm: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+};
+
 export function TileLayer({ url, attribution, maxNativeZoom = 19, className, pane, zIndex = 450, opacity = 1 }) {
   const map = useMap();
   useEffect(() => {

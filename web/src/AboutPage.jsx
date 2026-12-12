@@ -507,7 +507,7 @@ export default function AboutPage() {
             Peta dasar, fasilitas, dan nama wilayah: © kontributor <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL).
           </li>
           <li>
-            Citra satelit: Sentinel-2 cloudless 2016 oleh <a href="https://s2maps.eu">EOX IT Services</a> (CC BY 4.0, mengandung data Copernicus Sentinel
+            Citra satelit: EOxCloudless 2016 oleh <a href="https://cloudless.eox.at">EOX IT Services GmbH</a> (CC BY 4.0, mengandung data Copernicus Sentinel
             termodifikasi).
           </li>
           <li>

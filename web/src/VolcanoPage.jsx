@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, TriangleAlert, Plane, Navigation, Wind, Cctv, FileText, ScrollText, Flame, Building2, Activity, ExternalLink, CalendarRange } from 'lucide-react';
-import { MapContainer, TileLayer, Circle, IconMarker, PlaceLabels, Polygon, Polyline, tip } from './leaflet';
+import { MapContainer, TileLayer, Circle, IconMarker, PlaceLabels, Polygon, Polyline, tip, CREDIT } from './leaflet';
 import { destination, sectorPolygon, bearingDeg, angleDiff } from './geo';
 import { api, km, fmtTime, monthLabel } from './api';
 import { ExplainText } from './Explain';
@@ -386,7 +386,7 @@ export default function VolcanoPage({ code }) {
         >
           <div className="map-box tall">
             <MapContainer center={[v.lat, v.lng]} zoom={11} className="map">
-              <TileLayer url="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg" maxNativeZoom={15} attribution='Sentinel-2 cloudless 2016 © <a href="https://s2maps.eu">EOX</a> (CC BY 4.0) · Fasilitas © OpenStreetMap · MAGMA Indonesia, PVMBG' />
+              <TileLayer url="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg" maxNativeZoom={15} attribution={`${CREDIT.eox} · Nama wilayah dan fasilitas ${CREDIT.osm} · MAGMA Indonesia, PVMBG`} />
               {v.radii.map((r) => (
                 <Circle key={r.km} center={[v.lat, v.lng]} radius={r.km * 1000} pathOptions={{ color: STATUS_COLOR[v.status], weight: 2, fillOpacity: 0.1, dashArray: '6 4' }} tooltip={tip(`Radius rekomendasi ${km(r.km)}`)} />
               ))}

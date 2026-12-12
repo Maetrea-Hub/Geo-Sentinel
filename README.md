@@ -160,6 +160,10 @@ web$    npm audit   →  found 0 vulnerabilities
 
 ## Komponen dan lisensi
 
+Kode sumber GEO-SENTINEL buatan Tim Mundur tidak disertai lisensi terpisah. Pengalihan hak ekonominya kepada PVMBG mengikuti Peraturan MAGMA API Hackathon 2026 bagian 9. Komponen, data, dan layanan pihak ketiga di bawah ini tetap tunduk pada lisensi dan persyaratan pemiliknya masing-masing.
+
+### Perangkat lunak
+
 | Komponen | Versi | Sumber | Lisensi |
 |---|---|---|---|
 | Node.js | 26.6 | nodejs.org | MIT |
@@ -176,19 +180,37 @@ web$    npm audit   →  found 0 vulnerabilities
 | @types/react, @types/react-dom (pengembangan) | 19.3.3, 19.3.0 | npm | MIT |
 | oxlint (pengembangan) | 1.97.0 | npm | MIT |
 
+Paket turunan beserta hak cipta dan teks lisensinya ada di [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+### Data dan layanan pihak ketiga
+
 | Data dan layanan | Versi | Sumber | Lisensi |
 |---|---|---|---|
 | MAGMA Indonesia API | v2 | vsi.esdm.go.id | Akses hackathon dari PVMBG |
 | Open-Meteo, curah hujan | v1 | open-meteo.com | Data CC BY 4.0, perangkat lunak AGPL-3.0 |
 | USGS Earthquake Feed, gempa terkini | v1.0 | earthquake.usgs.gov | Domain publik, kredit U.S. Geological Survey |
-| OpenStreetMap, peta dan nama wilayah | data 11 Des 2026 | openstreetmap.org | Data ODbL 1.0, gambar peta CC BY-SA |
+| OpenStreetMap, peta dan nama wilayah | data 11 Des 2026 | openstreetmap.org | Data ODbL 1.0; gambar peta mengikuti Tile Usage Policy |
 | Overpass API, data fasilitas | layanan publik | overpass-api.de | Data ODbL 1.0, perangkat lunak AGPL-3.0 |
-| Sentinel-2 cloudless, citra satelit | 2016 | s2maps.eu (EOX IT Services) | CC BY 4.0, memuat data Copernicus yang dimodifikasi |
+| EOxCloudless, citra satelit Sentinel-2 | edisi 2016 | cloudless.eox.at (EOX IT Services) | CC BY 4.0, memuat data Copernicus yang dimodifikasi |
 | ntfy, kanal notifikasi | layanan publik | ntfy.sh | Apache-2.0 / GPL-2.0 |
+| Buku Saku Tanggap Tangkas Tangguh Menghadapi Bencana | 2017 | BNPB | Hak cipta BNPB; hanya dikutip pendek dengan nomor halaman |
+
+### Persyaratan yang berlaku
+
+| Layanan | Persyaratan utama | Penerapan di aplikasi |
+|---|---|---|
+| **MAGMA Indonesia API** | Cantumkan sumber, waktu pembaruan, dan keterangan bukan kanal resmi. Kredensial hanya di server. Maksimal 60 permintaan per menit dan 5.000 per hari. | Dipenuhi di setiap halaman; dibatasi 50 per menit dan 4.500 per hari |
+| [**Open-Meteo**](https://open-meteo.com/en/terms) | Tautan ke Open-Meteo di dekat data. Layanan gratisnya hanya untuk pemakaian nonkomersial, di bawah 10.000 permintaan per hari, 5.000 per jam, dan 600 per menit. | Tautan tampil di panel hujan dan layer peta. Tidak ada iklan atau langganan. Jawaban disimpan 1–3 jam |
+| [**USGS**](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits) | Domain publik; diminta mencantumkan kredit. Logo USGS tidak boleh dipakai tanpa izin. | Kredit dan tautan tampil di dekat data. Logo tidak dipakai |
+| [**Data OpenStreetMap**](https://www.openstreetmap.org/copyright) | Kredit "OpenStreetMap contributors". Data turunan dibagikan dengan lisensi ODbL yang sama. | Kredit tampil di peta. Berkas `server/assets/places-id.json` berlisensi ODbL 1.0 |
+| [**Gambar peta OpenStreetMap**](https://operations.osmfoundation.org/policies/tiles/) | Kredit selalu terlihat di peta. Tidak boleh diunduh massal atau disimpan untuk luring. Tanpa jaminan layanan. | Dimuat langsung oleh browser sesuai tampilan, tidak disimpan untuk mode luring |
+| [**Overpass API**](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html) | Server publiknya diutamakan untuk komunitas OpenStreetMap dan tidak dianjurkan sebagai penopang tetap sebuah aplikasi. Maksimal sekitar 10.000 permintaan dan 1 GB per hari. | Satu permintaan per gunung, disimpan 7 hari. Untuk pemakaian tetap, siapkan server Overpass sendiri dan ganti alamatnya di `server/src/exposure.js` |
+| [**EOxCloudless**](https://cloudless.eox.at/documentation/faq) | Kalimat atribusi baku dari EOX. Edisi 2016 berlisensi CC BY 4.0; edisi 2018 ke atas butuh lisensi berbayar untuk pemakaian komersial. Pemakaian server harus wajar. | Hanya edisi 2016 yang dipakai, dengan atribusi baku di peta |
+| [**ntfy.sh**](https://docs.ntfy.sh/terms/) | Jumlah pesan harian dibatasi. Tidak boleh menjadi satu-satunya sarana peringatan darurat. Nama topik berfungsi sebagai kata sandi. | Ada kanal kedua (notifikasi browser) dan keterangan bahwa aplikasi bukan kanal resmi. Topik dibuat acak |
 
 **Aplikasi ini tidak memilih layanan proprietary apa pun.** Notifikasi browser memakai standar terbuka dan diantar oleh layanan push bawaan browser masing-masing pengguna; ntfy tersedia sebagai penggantinya yang sepenuhnya open source. Open-Meteo, ntfy, dan server peta bisa diganti dengan server sendiri.
 
-Paket turunan beserta hak cipta dan teks lisensinya ada di [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+Persyaratan diperiksa di halaman resmi masing-masing layanan pada 12 Desember 2026.
 
 ## Penggunaan asisten AI
 
@@ -203,6 +225,14 @@ Tim Mundur bertanggung jawab penuh atas seluruh kode sumber. Asisten AI hanya di
 - Semua komponen yang dibutuhkan untuk menjalankan aplikasi bersifat open source, dan seluruh data tersimpan dalam satu berkas SQLite. PVMBG dapat memasangnya di satu server tanpa biaya lisensi.
 - Layer peta resmi baru cukup ditambahkan di satu berkas pengaturan.
 - Pengembangan berikutnya yang paling berguna: ekspor laporan paparan per kabupaten untuk BPBD, rute menjauh dari radius larangan, dan data jumlah penduduk terdampak.
+
+## Tim Mundur
+
+| Nama | Peran |
+|---|---|
+| Kensell Maetrea Hamalat 'Arsy | Ketua tim |
+| Sahwa Rifki Mustofa | Anggota |
+| Ali Mustofa | Anggota |
 
 ## Dokumentasi
 

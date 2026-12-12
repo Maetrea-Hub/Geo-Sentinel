@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Layers, LocateFixed, Maximize2, Minimize2, Minus, Plus, ChevronDown, Tags, CircleDot, ListCollapse, ShieldAlert, Map as MapIcon, X } from 'lucide-react';
-import { MapContainer, TileLayer, Circle, CircleMarker, IconMarker, PlaceLabels, Polygon, tip } from './leaflet';
+import { MapContainer, TileLayer, Circle, CircleMarker, IconMarker, PlaceLabels, Polygon, tip, CREDIT } from './leaflet';
 import { STATUS_COLOR, HAZARD_COLOR, markerHtml, MarkerPreview as LegendMarker, VolcanoIcon, QuakeIcon, TsunamiIcon, LandslideIcon, GeofenceIcon, DANGER, DANGER_GRADIENT, DISTANCE_RINGS, AVIATION_COLOR } from './icons';
 import { km, api, fmtTime } from './api';
 import { getPosition } from './geo';
@@ -67,19 +67,19 @@ const BASEMAPS = {
   satelit: {
     label: 'Satelit',
     url: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',
-    attribution: 'Sentinel-2 cloudless 2016 © <a href="https://s2maps.eu">EOX IT Services</a> (CC BY 4.0, data Copernicus)',
+    attribution: `${CREDIT.eox} · Nama wilayah ${CREDIT.osm}`,
     maxNativeZoom: 15,
   },
   gelap: {
     label: 'Gelap',
-    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: CREDIT.osm,
     className: 'tiles-dark',
   },
   standar: {
     label: 'Standar',
-    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: CREDIT.osm,
   },
 };
 
