@@ -121,7 +121,7 @@ server/
     alerts.js, ntfy.js              pemantau, geofence, prioritas, dan pengiriman
     external.js, rain.js, usgs.js   data pendamping
     places.js                       nama wilayah untuk label peta
-  assets/                           daftar layer WMS, nama wilayah, dan fasilitas
+  assets/                           daftar layer WMS dan nama wilayah
   test/                             pengujian otomatis (node:test)
 web/
   src/

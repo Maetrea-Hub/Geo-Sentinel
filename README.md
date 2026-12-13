@@ -7,11 +7,35 @@
   Peta multi-bahaya, analisis lokasi, saran mitigasi, dan peringatan dini berbasis geofence.
 </p>
 
+<p align="center">
+  <b><a href="https://geosentinel.my.id">Buka aplikasi: geosentinel.my.id</a></b><br>
+  <a href="#coba-dalam-dua-menit">Coba dalam dua menit</a> ·
+  <a href="#fitur-utama">Fitur</a> ·
+  <a href="#cara-kerja">Cara kerja</a> ·
+  <a href="#instalasi">Instalasi</a> ·
+  <a href="#komponen-dan-lisensi">Lisensi</a> ·
+  <a href="#dokumentasi">Dokumentasi</a>
+</p>
+
 > Data kebencanaan bersumber dari **MAGMA Indonesia, PVMBG**. GEO-SENTINEL **bukan kanal peringatan resmi PVMBG**. Status gunung api ditampilkan apa adanya dari sumber resmi; tidak diubah, tidak ditafsirkan ulang, dan tidak diprakirakan.
 
 ![Dashboard GEO-SENTINEL: peta bahaya geologi Indonesia, ringkasan kejadian, dan CCTV gunung api](docs/img/dashboard.jpg)
 
-Dibuat oleh **Tim Mundur** untuk MAGMA API Hackathon 2026. Kode sumber: <https://github.com/Maetrea-Hub/Geo-Sentinel>
+| | |
+|---|---|
+| **Aplikasi** | <https://geosentinel.my.id> (web, bisa dipasang di ponsel; tanpa akun) |
+| **Kode sumber** | <https://github.com/Maetrea-Hub/Geo-Sentinel> |
+| **Pembuat** | Tim Mundur, untuk MAGMA API Hackathon 2026 |
+| **Untuk siapa** | Warga di sekitar gunung api dan daerah rawan, perangkat desa, sekolah, relawan, dan BPBD |
+
+## Coba dalam dua menit
+
+1. Buka <https://geosentinel.my.id>, lalu ketuk peta di dekat **Gunung Semeru** atau **Merapi**.
+2. Baca **Kesimpulan dan saran** di panel "Analisis lokasi". Buka **Mengapa muncul?** pada salah satu saran untuk melihat data dan sumbernya.
+3. Isi nama titik, lalu tekan **Pantau** untuk menyimpannya sebagai titik pantauan.
+4. Buka halaman **Peringatan**, aktifkan **Notifikasi browser** atau **ntfy**, lalu tekan **Skenario demo lengkap**. Tiga peringatan berlabel SIMULASI dikirim ke titik Anda sendiri.
+
+Data diperbarui langsung selama kredensial API kompetisi aktif, yaitu sampai 14 Desember 2026 pukul 07.00 WIB. Setelah itu data terakhir tetap bisa dibuka, berlabel "Data lama" beserta waktunya.
 
 ## Permasalahan
 
@@ -24,6 +48,13 @@ Data MAGMA Indonesia lengkap, tetapi disusun menurut sumber bahayanya: daftar gu
 | Apakah kejadian baru ini menyangkut saya? | Peringatan hanya untuk kejadian di sekitar titik pantauan, dengan alasan mengapa dikirim |
 | Siapa yang terdampak bila status gunung naik? | Permukiman, sekolah, faskes, dan tempat ibadah per zona KRB resmi |
 | Apakah aktivitas sekarang lebih banyak dari biasanya? | Perbandingan jumlah laporan terbaru dengan riwayatnya |
+
+### Yang membedakan
+
+- **Berangkat dari lokasi pengguna.** Satu ketukan menggabungkan zona KRB, zona rekomendasi, area CAP yang berlaku, dan kejadian terdekat, yang biasanya harus dibuka satu per satu.
+- **Alasannya bisa diperiksa.** Setiap saran dan peringatan menyebut data pemicu, aturan, dan sumber resminya.
+- **Jujur soal yang belum pasti.** Larangan ke arah atau aliran sungai tertentu ditulis "belum bisa dipastikan" beserta kutipan resminya, bukan ditebak.
+- **Bisa dilanggan sistem lain.** CAP MAGMA diterbitkan ulang sebagai feed per wilayah, misalnya untuk BPBD.
 
 ## Fitur utama
 
@@ -92,9 +123,9 @@ Perhitungan radius, prioritas peringatan, saran, dan uji statistik dijelaskan di
 | Geohazard Dashboard dan laporan khusus | Rekomendasi teknis dan statistik laporan |
 | Wilayah administratif | Penyaring provinsi, kabupaten/kota, dan kecamatan |
 
-Aplikasi mematuhi batas API: login paling banyak sekali per jam, paling banyak 50 permintaan per menit dan 4.500 per hari (batas resmi 60 dan 5.000), dan endpoint yang menolak permintaan dijeda 1 jam. GEO-SENTINEL juga menerbitkan ulang CAP MAGMA sebagai feed per wilayah yang bisa dilanggan sistem lain, misalnya milik BPBD.
+Aplikasi mematuhi batas API: login paling banyak sekali per jam, paling banyak 50 permintaan per menit dan 4.500 per hari (batas resmi 60 dan 5.000), dan endpoint yang menolak permintaan dijeda 1 jam. Token disimpan dan dipakai ulang, juga setelah server dinyalakan ulang, dan `Retry-After` dari sumber dipatuhi.
 
-Daftar endpoint, masa simpan cache, dan cara menambah layer WMS ada di [docs/api-magma.md](docs/api-magma.md).
+Daftar endpoint, masa simpan cache, feed CAP per wilayah, dan cara menambah layer WMS ada di [docs/api-magma.md](docs/api-magma.md).
 
 ## Teknologi
 
@@ -104,6 +135,8 @@ Daftar endpoint, masa simpan cache, dan cara menambah layer WMS ada di [docs/api
 - **Data pendamping:** Open-Meteo untuk curah hujan, USGS untuk gempa terkini, OpenStreetMap untuk fasilitas dan nama wilayah. Semuanya berlabel sumber sendiri dan tidak dijumlahkan dengan data MAGMA.
 
 ## Instalasi
+
+Bagian ini untuk menjalankan server sendiri; untuk sekadar mencoba, buka <https://geosentinel.my.id>.
 
 Yang dibutuhkan: **Node.js 26** (versi yang dipakai dan diuji) serta **App ID dan Secret Key API MAGMA** dari PVMBG. Tanpa keduanya server tidak akan berjalan.
 
@@ -125,11 +158,13 @@ cp .env.example .env     # lalu isi MAGMA_APP_ID dan MAGMA_SECRET_KEY
 npm start                # buka http://localhost:8787
 ```
 
-Saat pertama kali berjalan, arsip kejadian terisi bertahap selama beberapa menit, jadi sebagian grafik belum langsung penuh.
+- Saat pertama kali berjalan, arsip kejadian terisi bertahap selama beberapa menit, jadi sebagian grafik belum langsung penuh.
+- **Satu kredensial hanya untuk satu server**, karena MAGMA membatasi login sekali per jam. Jangan menjalankan salinan kedua dengan kredensial yang sama.
+- Notifikasi browser baru aktif setelah kunci VAPID diisi; caranya ada di [docs/menjalankan.md](docs/menjalankan.md#notifikasi-browser).
 
 | Perintah | Folder | Kegunaan |
 |---|---|---|
-| `npm test` | `server` | Pengujian otomatis, tanpa jaringan dan tanpa kredensial |
+| `npm test` | `server` | 68 pengujian otomatis tanpa jaringan dan tanpa kredensial: batas login dan kuota, pembacaan radius dan CAP, prioritas peringatan, aturan saran, dan uji pola |
 | `npm run dev` | `server`, `web` | Mode pengembangan; tampilan di `http://localhost:5173` |
 | `npm run lint` | `web` | Pemeriksaan kode tampilan |
 
@@ -150,13 +185,25 @@ Pengaturan notifikasi, pemasangan dengan HTTPS, dan semua variabel lingkungan ad
 - Laju permintaan dibatasi per alamat IP. Header keamanan aktif, termasuk Content-Security-Policy, dan HSTS saat memakai HTTPS.
 - Proksi gambar dan WMS hanya melayani alamat yang diizinkan. Tidak ada fungsi unggah berkas maupun fungsi admin.
 - Tidak ada akun, nama, atau nomor telepon. Pengguna dikenali dengan ID acak, dan titik pantauan di server hanya bisa dibuka pemiliknya.
+- Lokasi pengguna hanya dikirim ke MAGMA untuk memeriksa zona bahaya. Untuk curah hujan, lokasinya dibulatkan dulu sampai ±11 km.
+- Server daring hanya membuka port SSH, HTTP, dan HTTPS; HTTP dialihkan ke HTTPS.
 
-**Hasil pemindaian dependensi, 12 Desember 2026:**
+**Hasil pemindaian dependensi, 13 Desember 2026:**
 
 ```
 server$ npm audit   →  found 0 vulnerabilities
 web$    npm audit   →  found 0 vulnerabilities
 ```
+
+## Keterbatasan
+
+- **Bukan pengganti peringatan resmi.** Peringatan bergantung pada waktu terbit laporan MAGMA, layanan notifikasi, dan koneksi pengguna.
+- **Tsunami.** Data MAGMA jarang menandai potensi tsunami. Untuk gempa dan tsunami, ikuti BMKG.
+- **Arah larangan tidak digambar.** Hanya radius yang tertulis jelas yang menjadi lingkaran; larangan sektoral ditampilkan sebagai kutipan.
+- **Titik pantauan terikat pada satu browser.** Tanpa akun, titik harus dibuat ulang bila pengguna berganti perangkat atau menghapus data browser.
+- **Data fasilitas** bergantung pada kelengkapan OpenStreetMap dan pada server publik Overpass, yang kadang penuh.
+
+Batasan setiap perhitungan dijelaskan di [docs/metode.md](docs/metode.md).
 
 ## Komponen dan lisensi
 
@@ -168,6 +215,7 @@ Kode sumber GEO-SENTINEL buatan Tim Mundur tidak disertai lisensi terpisah. Peng
 |---|---|---|---|
 | Node.js | 26.6 | nodejs.org | MIT |
 | SQLite (bawaan Node.js) | 3.53 | sqlite.org | Domain publik |
+| Caddy (HTTPS di server daring) | 2.11.9 | caddyserver.com | Apache-2.0 |
 | fastify | 5.12.8 | npm | MIT |
 | @fastify/cors | 11.4.3 | npm | MIT |
 | @fastify/static | 11.0.0 | npm | MIT |
@@ -198,7 +246,7 @@ Paket turunan beserta hak cipta dan teks lisensinya ada di [THIRD_PARTY_LICENSES
 
 | Layanan | Persyaratan utama | Penerapan di aplikasi |
 |---|---|---|
-| **MAGMA Indonesia API** | Cantumkan sumber, waktu pembaruan, dan keterangan bukan kanal resmi. Kredensial hanya di server. Maksimal 60 permintaan per menit dan 5.000 per hari. | Dipenuhi di setiap halaman; dibatasi 50 per menit dan 4.500 per hari |
+| **MAGMA Indonesia API** | Cantumkan sumber, waktu pembaruan, dan keterangan bukan kanal resmi. Kredensial hanya di server. Login maksimal 1 kali per jam; 60 permintaan per menit dan 5.000 per hari. | Keterangan tampil di setiap halaman. Token dipakai ulang; permintaan dibatasi 50 per menit dan 4.500 per hari |
 | [**Open-Meteo**](https://open-meteo.com/en/terms) | Tautan ke Open-Meteo di dekat data. Layanan gratisnya hanya untuk pemakaian nonkomersial, di bawah 10.000 permintaan per hari, 5.000 per jam, dan 600 per menit. | Tautan tampil di panel hujan dan layer peta. Tidak ada iklan atau langganan. Jawaban disimpan 1–3 jam |
 | [**USGS**](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits) | Domain publik; diminta mencantumkan kredit. Logo USGS tidak boleh dipakai tanpa izin. | Kredit dan tautan tampil di dekat data. Logo tidak dipakai |
 | [**Data OpenStreetMap**](https://www.openstreetmap.org/copyright) | Kredit "OpenStreetMap contributors". Data turunan dibagikan dengan lisensi ODbL yang sama. | Kredit tampil di peta. Berkas `server/assets/places-id.json` berlisensi ODbL 1.0 |
@@ -221,7 +269,7 @@ Tim Mundur bertanggung jawab penuh atas seluruh kode sumber. Asisten AI hanya di
 
 ## Keberlanjutan
 
-- Semua komponen yang dibutuhkan untuk menjalankan aplikasi bersifat open source, dan seluruh data tersimpan dalam satu berkas SQLite. PVMBG dapat memasangnya di satu server tanpa biaya lisensi.
+- Semua komponen yang dibutuhkan untuk menjalankan aplikasi bersifat open source, dan seluruh data tersimpan dalam satu berkas SQLite. PVMBG dapat memasangnya di satu server tanpa biaya lisensi. Aplikasi daring saat ini berjalan di server 1 core dengan RAM 1 GB.
 - Layer peta resmi baru cukup ditambahkan di satu berkas pengaturan.
 - Pengembangan berikutnya yang paling berguna: ekspor laporan paparan per kabupaten untuk BPBD, rute menjauh dari radius larangan, dan data jumlah penduduk terdampak.
 
