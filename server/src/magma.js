@@ -7,6 +7,8 @@ import { db, kvGet, kvSet } from './db.js';
 const HOUR = 3600_000;
 const TOKEN_KEY = 'auth:token';
 const LOGIN_ATTEMPT_KEY = 'auth:last_login_attempt';
+const LOGIN_RETRY_KEY = 'auth:login_retry_at'; // dari Retry-After; disimpan agar tetap dipatuhi setelah server dinyalakan ulang
+const LOGIN_GAP_MS = HOUR + 60_000; // batas resmi 1 jam, ditambah 1 menit untuk selisih jam dan waktu tempuh jaringan
 
 const DENIED_PAUSE_MS = 3600_000;
 const deniedUntil = new Map(); // endpoint yang menjawab 403 → tidak dihubungi lagi sampai waktu ini
@@ -90,13 +92,13 @@ export function retryAfterMs(value, fallback = 60_000, now = Date.now()) {
 
 const loginHeld = () => {
   const last = kvGet(LOGIN_ATTEMPT_KEY);
-  return Boolean(last && Date.now() - last.value < HOUR);
+  return Boolean(last && Date.now() - last.value < LOGIN_GAP_MS) || Date.now() < (kvGet(LOGIN_RETRY_KEY)?.value || 0);
 };
 
 async function login() {
   if (Date.now() < blockedUntil) throw held();
   if (loginHeld()) {
-    throw new MagmaError('Login ditahan: sudah ada percobaan login dalam 1 jam terakhir', 429);
+    throw new MagmaError('Login ditahan: batas 1 kali per jam atau Retry-After dari sumber belum lewat', 429);
   }
   kvSet(LOGIN_ATTEMPT_KEY, Date.now());
   const url = new URL(config.baseUrl + '/api/login/stakeholder');
@@ -116,6 +118,8 @@ async function login() {
   }
   const body = await res.json().catch(() => ({}));
   if (!res.ok || !body.token) {
+    const wait = retryAfterMs(res.headers.get('retry-after'), 0);
+    if (wait) kvSet(LOGIN_RETRY_KEY, Date.now() + wait);
     throw new MagmaError(`Login gagal (${res.status}): ${body.message || 'tanpa pesan'}`, res.status);
   }
   kvSet(TOKEN_KEY, { token: body.token, expiredAt: body.expired_at });

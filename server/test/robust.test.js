@@ -52,6 +52,20 @@ test('login yang belum terkirim (jaringan server mati) tidak menghabiskan jatah 
   assert.equal(f.mock.callCount(), before, 'dijeda sebentar, tidak langsung mencoba lagi');
 });
 
+test('login ditolak dengan Retry-After: tidak dicoba lagi sebelum waktunya, walau sudah lewat 1 jam', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 24 * 3600_000 });
+  db.prepare('DELETE FROM kv WHERE key = ?').run(LOGIN);
+  const f = t.mock.method(globalThis, 'fetch', async () => new Response('{"message":"Too Many Attempts."}', { status: 429, headers: { 'Retry-After': '7200' } }));
+  const coba = (pesan) => assert.rejects(cached('/api/v2/uji-c', { ttl: 0 }), pesan);
+  await coba(/Login gagal \(429\)/);
+  t.mock.timers.tick(90 * 60_000);
+  await coba(/Login ditahan/);
+  assert.equal(f.mock.callCount(), 1, 'hanya satu permintaan login');
+  t.mock.timers.tick(31 * 60_000);
+  await coba(/Login gagal \(429\)/);
+  assert.equal(f.mock.callCount(), 2);
+});
+
 test('basis data menunggu proses lain yang sedang menulis', () => {
   assert.equal(Object.values(db.prepare('PRAGMA busy_timeout').get())[0], 5000);
 });

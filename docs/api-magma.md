@@ -30,7 +30,7 @@ Semua endpoint di bawah ini tercantum dalam dokumentasi API resmi dan hanya dipa
 
 | Ketentuan | Penerapan |
 |---|---|
-| Login paling banyak 1 kali per jam | Token disimpan dan dipakai ulang. Permintaan bersamaan berbagi satu proses login. |
+| Login paling banyak 1 kali per jam | Token disimpan di basis data dan dipakai ulang sampai ditolak, juga setelah server dinyalakan ulang. Permintaan bersamaan berbagi satu proses login. Login berikutnya menunggu minimal 1 jam, atau lebih lama bila `Retry-After` memintanya. |
 | 60 permintaan per menit, 5.000 per hari | Antrean membatasi 50 per menit dan 4.500 per hari. Pemakaian hari ini tampil di `GET /api/health`. |
 | Wajib memakai cache | Semua jawaban disimpan di SQLite beserta waktu pengambilannya. |
 | Interval minimal 3 detik | Pemantau berjalan tiap 60 detik, dan hanya mengambil data yang masa simpannya sudah habis. |
