@@ -85,6 +85,8 @@ app.setErrorHandler((err, req, reply) => {
   if (err.name === 'TimeoutError' || (err instanceof TypeError && /fetch failed/i.test(err.message))) {
     return reply.code(502).send({ error: 'Data MAGMA sedang tidak tersedia', detail: 'Sumber tidak dapat dihubungi' });
   }
+  // Permintaan yang keliru atau terlarang (pemindai, isi bukan JSON, terlalu besar): tolak dengan kodenya, bukan galat server
+  if (err.statusCode >= 400 && err.statusCode < 500) return reply.code(err.statusCode).send({ error: 'Permintaan ditolak' });
   req.log.error(err);
   return reply.code(500).send({ error: 'Kesalahan server' });
 });

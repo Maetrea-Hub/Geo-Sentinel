@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Trash2, MapPinPlus, ChevronDown, Flame, Crosshair, ListChecks, ShieldAlert, Printer, TriangleAlert } from 'lucide-react';
 import { api, km } from './api';
-import { useAsync, Loading, ErrorBox, KrbBadge, StatusBadge, Attribution, LevelChip } from './components';
+import { useAsync, Loading, ErrorBox, KrbBadge, StatusBadge, PageSource, LevelChip } from './components';
 import { HAZARD_ICON, HAZARD_LABEL, HAZARD_COLOR, GeofenceIcon, QuakeIcon, LandslideIcon, TsunamiIcon, VolcanoIcon, STATUS_COLOR, volcanoProximity, quakeProximity, groundProximity, GM_LEVEL } from './icons';
 import PointAnalysis from './PointAnalysis';
 import MapView from './MapView';
@@ -109,12 +109,19 @@ function GeofenceSummary({ g, a, analysisFailed }) {
   );
 }
 
-function PointCard({ p, onChange, onDelete, onFocus, focused }) {
+/** `onMeta` melaporkan waktu data titik ini, untuk satu pernyataan sumber di bagian paling bawah halaman. */
+function PointCard({ p, onChange, onDelete, onFocus, focused, onMeta }) {
   const [radius, setRadius] = useState(p.radius_km);
   const kinds = new Set(p.kinds.split(','));
   const g = useAsync(() => api.geofence(p.id, 30), [p.id, p.radius_km, p.kinds]);
   const a = useAsync(() => api.analyze(p.lat, p.lng), [p.id]);
   const [open, setOpen] = useState(false);
+  const fenceMeta = g.data?.meta;
+  const analysisMeta = a.data?.meta?.volcanoes;
+  useEffect(() => {
+    onMeta(p.id, [fenceMeta, analysisMeta].map((meta) => ({ label: `titik ${p.label}`, meta })));
+    return () => onMeta(p.id, null);
+  }, [onMeta, p.id, p.label, fenceMeta, analysisMeta]);
 
   const [saveError, setSaveError] = useState(null);
   async function save(patch) {
@@ -190,17 +197,16 @@ function PointCard({ p, onChange, onDelete, onFocus, focused }) {
       {g.loading && <Loading text="Memeriksa geofence…" />}
       <ErrorBox error={g.error} onRetry={g.reload} />
       {g.data && <GeofenceSummary g={g.data} a={a.data} analysisFailed={Boolean(a.error)} />}
-      {g.data?.meta && <Attribution meta={g.data.meta} compact />}
 
       <button className="link" onClick={() => setOpen(!open)}>
         <ChevronDown size={14} className={open ? 'rot' : ''} /> {open ? 'Sembunyikan' : 'Analisis kedekatan lengkap'}
       </button>
-      {open && a.data && <PointAnalysis a={a.data} label={p.label} />}
+      {open && a.data && <PointAnalysis a={a.data} label={p.label} credit={false} />}
     </div>
   );
 }
 
-export default function GeofencePage() {
+export default function GeofencePage({ offline = false }) {
   const pts = useAsync(() => api.points());
   const vol = useAsync(() => api.volcanoes());
   const eq = useAsync(() => api.earthquakes());
@@ -210,6 +216,14 @@ export default function GeofencePage() {
   const [radius, setRadius] = useState(25);
   const [focus, setFocus] = useState(null);
   const [msg, setMsg] = useState(null);
+  const [metas, setMetas] = useState({}); // id titik → waktu datanya
+  const onMeta = useCallback((id, parts) => setMetas((m) => ({ ...m, [id]: parts })), []);
+  const parts = [
+    { label: 'status gunung api', meta: vol.data?.meta },
+    { label: 'gempa bumi', meta: eq.data?.meta },
+    { label: 'gerakan tanah', meta: gm.data?.meta },
+    ...Object.values(metas).flatMap((x) => x || []),
+  ];
 
   async function add(e) {
     e.preventDefault();
@@ -271,6 +285,7 @@ export default function GeofencePage() {
           <PointCard
             key={p.id}
             p={p}
+            onMeta={onMeta}
             focused={focus?.id === p.id}
             onFocus={() => setFocus({ id: p.id, lat: p.lat, lng: p.lng, zoom: 9 })}
             onChange={pts.reload}
@@ -285,7 +300,6 @@ export default function GeofencePage() {
             }}
           />
         ))}
-        {vol.data && <Attribution meta={vol.data.meta} compact />}
       </aside>
       <div className="geo-map panel">
         <MapView
@@ -298,6 +312,7 @@ export default function GeofencePage() {
           focus={focus}
         />
       </div>
+      <PageSource parts={parts} offline={offline} />
     </div>
   );
 }

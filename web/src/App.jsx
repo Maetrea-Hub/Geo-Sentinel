@@ -115,7 +115,7 @@ export default function App() {
   // key: pindah langsung antargunung/antarlokasi memulai halaman baru, agar peta & data lama tidak tersisa di judul yang baru
   if (m) page = <VolcanoPage key={m[1]} code={m[1]} />;
   else if (path === '/analisis') page = <AnalysisPage query={new URLSearchParams(qs || '')} />;
-  else if (path === '/titik') page = <GeofencePage />;
+  else if (path === '/titik') page = <GeofencePage offline={Boolean(offline)} />;
   else if (path === '/ringkasan') page = <SummaryPage key={qs || ''} query={new URLSearchParams(qs || '')} />;
   else if (path === '/peringatan') page = <AlertsPage />;
   else if (path === '/tentang') page = <AboutPage />;
@@ -157,8 +157,8 @@ export default function App() {
       <main>
         <ErrorBoundary key={path}>{page}</ErrorBoundary>
       </main>
-      {/* Dashboard menulis pernyataannya sendiri karena datanya datang dari beberapa bagian */}
-      {path !== '/ringkasan' && page.type !== Dashboard && <PageSource parts={[{ label: 'status gunung api', meta: fresh }]} offline={Boolean(offline)} />}
+      {/* Dashboard dan Geofence menulis pernyataannya sendiri karena datanya datang dari beberapa bagian */}
+      {path !== '/ringkasan' && page.type !== Dashboard && page.type !== GeofencePage && <PageSource parts={[{ label: 'status gunung api', meta: fresh }]} offline={Boolean(offline)} />}
       <nav className="bottomnav">
         {NAV.map(([href, label, Icon]) => (
           <a key={href} href={`#${href}`} className={path === href ? 'active' : ''}>

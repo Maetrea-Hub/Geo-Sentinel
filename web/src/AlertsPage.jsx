@@ -424,8 +424,8 @@ function AlertCard({ a, isNew }) {
   const long = (a.body || '').length > 260;
   return (
     <article className={`panel alert-card sev-${a.severity || 1}`} style={{ '--sev': sev.color }}>
-      <div className="alert-ico" style={{ color: k.color, background: `${k.color}22` }}>
-        <k.Icon size={20} color={k.color} />
+      <div className="alert-ico">
+        <k.Icon size={26} color={k.color} />
       </div>
       <div className="grow">
         <div className="alert-meta">

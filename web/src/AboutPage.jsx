@@ -266,7 +266,7 @@ export default function AboutPage() {
           <a key={title} href={href} className="feature-card" style={{ '--c': color }}>
             <div className="feature-head">
               <span className="feature-ico">
-                <Icon size={20} color={color} />
+                <Icon size={26} color={color} />
               </span>
               <b>{title}</b>
             </div>
