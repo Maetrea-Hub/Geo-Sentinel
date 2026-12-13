@@ -11,6 +11,7 @@
   <b><a href="https://geosentinel.my.id">Buka aplikasi: geosentinel.my.id</a></b><br>
   <a href="#coba-dalam-dua-menit">Coba dalam dua menit</a> ·
   <a href="#fitur-utama">Fitur</a> ·
+  <a href="#cara-pakai">Cara pakai</a> ·
   <a href="#cara-kerja">Cara kerja</a> ·
   <a href="#instalasi">Instalasi</a> ·
   <a href="#komponen-dan-lisensi">Lisensi</a> ·
@@ -172,11 +173,91 @@ Pengaturan notifikasi, pemasangan dengan HTTPS, dan semua variabel lingkungan ad
 
 ## Cara pakai
 
-1. **Dashboard:** ketuk peta, atau tekan **Analisis lokasi saya**. Baca kesimpulan dan sarannya di panel kanan.
-2. Simpan titik itu dan atur lingkar pantaunya di halaman **Geofence**.
-3. Di halaman **Peringatan**, aktifkan notifikasi browser atau ntfy, lalu tekan **Kirim notifikasi uji**.
-4. Klik ikon gunung di peta untuk membuka halaman gunung tersebut.
-5. Untuk demo, tekan **Skenario demo lengkap** di halaman Peringatan. Pesannya berlabel SIMULASI dan hanya dikirim ke titik Anda sendiri.
+Aplikasi dibuka di <https://geosentinel.my.id> lewat browser ponsel atau komputer, tanpa mendaftar. Ada lima halaman:
+
+| Halaman | Dipakai untuk |
+|---|---|
+| **Dashboard** | Melihat peta, CCTV, kejadian terbaru, dan menganalisis satu lokasi |
+| **Analisis** | Melihat riwayat kejadian per bulan dan per wilayah |
+| **Geofence** | Mengelola titik pantauan dan lingkar pantaunya |
+| **Peringatan** | Mengaktifkan notifikasi dan membaca riwayat peringatan |
+| **Tentang** | Membaca arti warna, ikon, dan sumber data |
+
+### 1. Memeriksa bahaya di satu lokasi
+
+1. Di **Dashboard**, tekan **Analisis lokasi saya** dan izinkan akses lokasi. Untuk tempat lain, ketuk titiknya di peta.
+2. Tunggu hasilnya di panel **Analisis lokasi**. Di ponsel, panel ini ada di bawah peta.
+3. Baca **Apa artinya bagi saya?** lebih dulu, lalu **Kesimpulan dan saran**. Dahulukan kelompok **Lakukan sekarang**.
+4. Tekan **Mengapa muncul?** untuk melihat data dan sumber di balik sebuah saran.
+5. Gulir ke bawah untuk melihat zona bahaya resmi, gunung terdekat, curah hujan, dan kejadian di sekitar titik.
+
+Lokasi dari komputer atau laptop bisa meleset beberapa kilometer. Periksa letak penandanya di peta sebelum membaca hasilnya.
+
+### 2. Memantau lokasi dan menerima peringatan
+
+1. **Simpan titiknya.** Tekan **Pantau lokasi saya** di Dashboard, atau isi nama titik di hasil analisis lalu tekan **Pantau**. Titik juga bisa ditambah dengan mengetuk peta di halaman **Geofence**. Satu perangkat bisa menyimpan sampai 10 titik.
+2. **Atur lingkarnya.** Di halaman **Geofence**, geser **Radius geofence** (1–100 km) dan pilih jenis bahaya yang dipantau: gunung api, gempa bumi, tsunami, atau gerakan tanah.
+3. **Aktifkan kanal.** Di halaman **Peringatan**, pilih salah satu atau keduanya:
+
+   | Kanal | Cara mengaktifkan |
+   |---|---|
+   | **Notifikasi browser** | Tekan **Aktifkan**, lalu izinkan notifikasi. Di iPhone, pasang dulu aplikasinya ke Layar Utama |
+   | **ntfy** | Tekan **Aktifkan**, pasang aplikasi ntfy, lalu buka alamat yang diberikan. Jangan bagikan alamat itu, karena berfungsi seperti kata sandi |
+
+4. **Uji.** Tekan **Kirim notifikasi uji**. Untuk melihat contoh peringatan, tekan **Skenario demo lengkap**; pesannya berlabel SIMULASI dan hanya dikirim ke titik Anda sendiri.
+5. **Periksa kapan saja.** Tekan **Periksa semua titik saya** di Dashboard untuk mencocokkan semua titik dengan larangan dan peringatan resmi yang sedang berlaku.
+
+Bila notifikasi browser tidak muncul, terutama di Brave, lihat [docs/menjalankan.md](docs/menjalankan.md#notifikasi-browser).
+
+### 3. Melihat satu gunung api
+
+1. Klik ikon gunung di peta, atau kartu gunung di bagian bawah Dashboard.
+2. Baca **Rekomendasi resmi** secara utuh. Lingkaran di peta hanya menggambar radius yang tertulis jelas; larangan ke arah tertentu ada di teksnya.
+3. Di **Jangkauan & paparan**, ganti antara **Zona rekomendasi** dan **Peta KRB** untuk melihat fasilitas yang berpotensi terdampak. Perhitungan pertama untuk sebuah gunung bisa memakan beberapa menit.
+4. Klik gambar **CCTV** untuk memperbesar, lalu geser untuk berpindah kamera. Perhatikan waktu tangkapnya.
+
+### 4. Menampilkan peta resmi PVMBG
+
+1. Tekan tombol **Lapisan peta** di kiri atas peta.
+2. Buka **Peta resmi PVMBG (WMS)**, lalu centang layer yang diinginkan, misalnya KRB gunung api atau zona kerentanan gerakan tanah.
+3. Ketuk peta untuk membaca keterangan zona di titik itu. Penggesernya mengatur seberapa tembus layernya.
+4. Untuk prakiraan gerakan tanah, pilih bulannya.
+
+Di panel yang sama, peta dasar bisa diganti dan data pendamping (USGS dan Open-Meteo) bisa dinyalakan atau dimatikan.
+
+### 5. Membaca riwayat kejadian
+
+1. Di halaman **Analisis**, pilih provinsi, lalu kabupaten/kota dan kecamatan bila perlu.
+2. Klik batang grafik atau pilih bulan untuk menyaring peta dan grafik lain. Tombol **Putar** menampilkan sebaran bulan demi bulan.
+3. Ganti tampilan peta antara **Titik** dan **Kepadatan**.
+4. Salin alamat halamannya untuk membagikan pilihan wilayah yang sama.
+
+Angka di halaman ini adalah jumlah laporan, bukan tingkat bahaya dan bukan prakiraan.
+
+### 6. Membuat bahan untuk desa, sekolah, atau BPBD
+
+- **Lembar A4:** pada hasil analisis, tekan **Ringkasan siap cetak / bagikan**, lalu pilih **Cetak / Simpan PDF** atau **Salin tautan**. Di halaman Geofence, tombolnya bergambar printer.
+- **Pesan grup:** tekan **Bagikan kondisi terkini** di Dashboard untuk menyusun ringkasan status gunung api dan letusan.
+- **Sistem lain:** langgan feed peringatan resmi untuk satu wilayah, misalnya `https://geosentinel.my.id/api/cap/feed.atom?lat=-8.15&lng=112.95&radius_km=50`.
+
+### 7. Memasang di ponsel dan memakai saat sinyal buruk
+
+- **Android:** buka menu browser, lalu pilih **Instal aplikasi** atau **Tambahkan ke layar utama**.
+- **iPhone:** buka di Safari, tekan **Bagikan**, lalu **Tambah ke Layar Utama**.
+- Buka titik dan gunung yang penting selagi ada sinyal. Salinan terakhirnya tetap bisa dibaca saat luring, lengkap dengan waktu simpannya.
+
+### Arti keterangan yang sering muncul
+
+| Keterangan | Artinya |
+|---|---|
+| **Data lama** | Sumber belum bisa diperbarui. Yang tampil adalah salinan terakhir; lihat waktunya |
+| **Belum bisa dipastikan** | Ada larangan ke arah atau aliran sungai tertentu, atau sumbernya gagal diperiksa. Cocokkan dengan teks resminya |
+| **Belum bisa dimuat** | Data gagal diambil. Ini bukan berarti tidak ada kejadian |
+| **Tidak ada data zona** | Peta resmi tidak memuat keterangan untuk titik itu. Ini bukan berarti aman |
+| **Kritis, Tinggi, Sedang, Info** | Prioritas menurut dampak ke titik Anda, bukan status resmi gunung api |
+| **SIMULASI** | Pesan contoh, bukan kejadian nyata |
+
+Istilah teknis seperti "gempa Hembusan" atau "KRB III" bisa diketuk untuk melihat penjelasannya. **Dalam keadaan darurat, ikuti arahan petugas, PVMBG, dan BPBD setempat, atau hubungi 112.**
 
 ## Keamanan
 
