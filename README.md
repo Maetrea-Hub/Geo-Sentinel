@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <b><a href="https://geosentinel.my.id">Buka aplikasi: geosentinel.my.id</a></b><br>
+  <b><a href="https://geosentinel.my.id">Buka aplikasi: geosentinel.my.id</a></b> · <b><a href="https://youtu.be/4-H_fUicwKc">Tonton videonya</a></b><br>
   <a href="#coba-dalam-dua-menit">Coba dalam dua menit</a> ·
   <a href="#fitur-utama">Fitur</a> ·
   <a href="#cara-pakai">Cara pakai</a> ·
@@ -25,9 +25,20 @@
 | | |
 |---|---|
 | **Aplikasi** | <https://geosentinel.my.id> (web, bisa dipasang di ponsel; tanpa akun) |
+| **Video demonstrasi** | <https://youtu.be/4-H_fUicwKc> (6 menit 35 detik, bernarasi dan bersubtitle) |
 | **Kode sumber** | <https://github.com/Maetrea-Hub/Geo-Sentinel> |
 | **Pembuat** | Tim Mundur, untuk MAGMA API Hackathon 2026 |
 | **Untuk siapa** | Warga di sekitar gunung api dan daerah rawan, perangkat desa, sekolah, relawan, dan BPBD |
+
+## Video demonstrasi
+
+<p align="center">
+  <a href="https://youtu.be/4-H_fUicwKc"><img src="docs/img/video.jpg" alt="Tonton video demonstrasi GEO-SENTINEL di YouTube" width="640"></a>
+</p>
+
+Langsung ke bagiannya: [Dashboard](https://youtu.be/4-H_fUicwKc?t=42) · [Analisis lokasi](https://youtu.be/4-H_fUicwKc?t=82) · [Saran mitigasi](https://youtu.be/4-H_fUicwKc?t=136) · [Lapisan peta](https://youtu.be/4-H_fUicwKc?t=171) · [Geofence](https://youtu.be/4-H_fUicwKc?t=200) · [Peringatan dini](https://youtu.be/4-H_fUicwKc?t=221) · [Halaman gunung api](https://youtu.be/4-H_fUicwKc?t=263) · [Analisis riwayat](https://youtu.be/4-H_fUicwKc?t=293) · [Sumber data](https://youtu.be/4-H_fUicwKc?t=351)
+
+Semua tampilan direkam dari aplikasi daringnya pada 13 Desember 2026. Adegan peringatan di video adalah simulasi.
 
 ## Coba dalam dua menit
 
@@ -340,13 +351,25 @@ Paket turunan beserta hak cipta dan teks lisensinya ada di [THIRD_PARTY_LICENSES
 
 Persyaratan diperiksa di halaman resmi masing-masing layanan pada 12 Desember 2026.
 
+### Materi video demonstrasi
+
+Materi ini hanya dipakai di video dan tidak menjadi bagian aplikasi.
+
+| Materi | Sumber | Lisensi atau persyaratan |
+|---|---|---|
+| Suara narasi sintetis | [ElevenLabs](https://elevenlabs.io) (elevenlabs.io), paket gratis | Hanya pemakaian nonkomersial, dengan atribusi ke elevenlabs.io |
+| Font Chakra Petch | Google Fonts | SIL Open Font License 1.1 |
+| Logo komponen perangkat lunak | [gilbarbara/logos](https://github.com/gilbarbara/logos), [Simple Icons](https://simpleicons.org), [Devicon](https://devicon.dev) | CC0 1.0 (dua yang pertama), MIT (Devicon). Merek tetap milik masing-masing proyek |
+| Musik, efek suara, dan animasi | Dibuat Tim Mundur dengan kode sendiri | Tanpa materi pihak ketiga |
+
 ## Penggunaan asisten AI
 
 | Asisten | Kegunaan |
 |---|---|
-| Claude (Anthropic) lewat Claude Code | Menelaah peraturan dan dokumentasi API, merancang arsitektur, menulis kode server dan tampilan, merancang UI, menulis pengujian, dan menyusun dokumentasi |
+| Claude (Anthropic) lewat Claude Code | Menelaah peraturan dan dokumentasi API, merancang arsitektur, menulis kode server dan tampilan, merancang UI, menulis pengujian, menyusun dokumentasi, serta menyusun naskah, animasi, dan musik video demonstrasi |
+| ElevenLabs | Menyuarakan narasi video demonstrasi dengan suara sintetis |
 
-Tim Mundur bertanggung jawab penuh atas seluruh kode sumber. Asisten AI hanya dipakai saat pengembangan; aplikasi yang berjalan tidak memakai model AI.
+Tim Mundur bertanggung jawab penuh atas seluruh kode sumber. Asisten AI hanya dipakai saat pengembangan dan pembuatan video; aplikasi yang berjalan tidak memakai model AI.
 
 ## Keberlanjutan
 
